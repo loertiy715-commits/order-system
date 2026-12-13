@@ -52,14 +52,13 @@ TDConfig.Waypoints = {
 -- 稀有度
 ----------------------------------------------------------------
 -- 由低到高；Chance 加起來要等於 100
-TDConfig.RarityOrder = { "Common", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
+TDConfig.RarityOrder = { "Common", "Rare", "Legendary", "Mythic", "Secret" }
 TDConfig.Rarities = {
-	Common    = { DisplayName = "普通", Chance = 45,  Color = Color3.fromRGB(170, 170, 180) },
-	Rare      = { DisplayName = "稀有", Chance = 35,  Color = Color3.fromRGB(80, 160, 255) },
-	Epic      = { DisplayName = "史詩", Chance = 15,  Color = Color3.fromRGB(180, 90, 255) },
-	Legendary = { DisplayName = "傳說", Chance = 4.4, Color = Color3.fromRGB(255, 200, 40) },
-	Mythic    = { DisplayName = "神話", Chance = 0.5, Color = Color3.fromRGB(255, 60, 110) },
-	Secret    = { DisplayName = "秘密", Chance = 0.1, Color = Color3.fromRGB(20, 255, 200) },
+	Common    = { DisplayName = "普通", Chance = 50,  Color = Color3.fromRGB(170, 170, 180) },
+	Rare      = { DisplayName = "稀有", Chance = 38,  Color = Color3.fromRGB(80, 160, 255) },
+	Legendary = { DisplayName = "傳奇", Chance = 10,  Color = Color3.fromRGB(255, 200, 40) },
+	Mythic    = { DisplayName = "神話", Chance = 1.8, Color = Color3.fromRGB(255, 60, 110) },
+	Secret    = { DisplayName = "神秘", Chance = 0.2, Color = Color3.fromRGB(20, 255, 200) },
 }
 
 -- 高稀有度（抽到會全服公告、模型有光效）
@@ -113,7 +112,7 @@ TDConfig.Units = {
 		Colors = { Hair = Color3.fromRGB(230, 120, 40), Outfit = Color3.fromRGB(30, 30, 30) },
 	},
 	FireMage = {
-		DisplayName = "炎之術士・焰", Rarity = "Epic",
+		DisplayName = "炎之術士・焰", Rarity = "Legendary",
 		Attack = "Splash", Splash = 7, Effect = "Burst", EffectColor = Color3.fromRGB(255, 90, 30),
 		Cost = 650, Limit = 3, Damage = 16, Range = 16, Cooldown = 2.0,
 		Upgrades = { 450, 750, 1200 },
@@ -121,7 +120,7 @@ TDConfig.Units = {
 		Colors = { Hair = Color3.fromRGB(220, 40, 40), Outfit = Color3.fromRGB(120, 20, 20) },
 	},
 	IceMiko = {
-		DisplayName = "冰結巫女・雪乃", Rarity = "Epic",
+		DisplayName = "冰結巫女・雪乃", Rarity = "Rare",
 		Attack = "Single", Effect = "Beam", EffectColor = Color3.fromRGB(140, 220, 255),
 		Slow = 0.5, SlowTime = 2,
 		Cost = 500, Limit = 3, Damage = 6, Range = 17, Cooldown = 1.0,
@@ -130,7 +129,7 @@ TDConfig.Units = {
 		Colors = { Hair = Color3.fromRGB(230, 245, 255), Outfit = Color3.fromRGB(200, 40, 60) },
 	},
 	Merchant = {
-		DisplayName = "招財商人・金太", Rarity = "Epic",
+		DisplayName = "招財商人・金太", Rarity = "Rare",
 		Attack = "Farm", Income = 150,
 		Cost = 500, Limit = 3, Damage = 0, Range = 0, Cooldown = 1,
 		Upgrades = { 600, 1000, 1600 },
