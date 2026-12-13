@@ -1,0 +1,44 @@
+# 動漫風塔防遊戲（Roblox）
+
+原創角色的動漫風塔防遊戲：抽卡召喚 → 組隊 → 放置角色擋怪 → 升級 → 打 BOSS。
+
+## 安裝到 Roblox Studio（複製貼上）
+
+1. 開 Roblox Studio，用 **Baseplate** 範本建立新遊戲（腳本會自動刪掉原本的 Baseplate 並生成地圖）。
+2. 在 **ReplicatedStorage** 新增一個 **ModuleScript**，命名為 `TDConfig`，貼上 `src/ReplicatedStorage/TDConfig.lua`。
+3. 在 **ServerScriptService** 新增一個 **Script**，命名為 `GameManager`，貼上 `src/ServerScriptService/GameManager.server.lua`。
+4. 在 **StarterPlayer > StarterPlayerScripts** 新增一個 **LocalScript**，命名為 `TDClient`，貼上 `src/StarterPlayerScripts/TDClient.client.lua`。
+5. 按 **Play** 測試。
+
+> 存檔：要先發布遊戲（File > Publish to Roblox），並在 Game Settings > Security 開啟
+> **Enable Studio Access to API Services**，Studio 中才能保存寶石和角色。沒開也能玩，只是不會存檔。
+
+用 Rojo 的話：`rojo serve` 即可（已附 `default.project.json`）。
+
+## 操作
+
+| 操作 | 按鍵 |
+|---|---|
+| 選角色放置 | 點底部格子 或 按 `1`~`4` |
+| 放置 | 左鍵點地面（綠色＝可放，紅色＝不行） |
+| 連續放置 | 按住 `Shift` 點擊 |
+| 取消 | 右鍵 或 `Q` |
+| 查看 / 升級 / 賣出 | 點自己的角色，`E` 快速升級 |
+| 召喚、編隊 | 左側「🎲 召喚」「🎒 角色 / 隊伍」按鈕 |
+
+## 玩法
+
+- 新玩家有 **500 寶石** 和一個「木刀少年・小翔」。
+- 召喚 x1 = 50 寶石，x10 = 450 寶石。機率：稀有 70% / 史詩 24% / 傳說 5.5% / 神話 0.5%。
+- 每清一波 +10 寶石，通關 +150 寶石。
+- 共 15 波，第 5、10、15 波有 BOSS。敵人走到基地會扣基地血量，歸零就輸。
+- 「招財商人」不會攻擊，但每波結束給你金錢。
+
+## 修改數值
+
+全部都在 `TDConfig`：
+- `TDConfig.Units`：新增 / 修改角色（傷害、射程、價格、升級費用、外觀顏色、攻擊特效）
+- `TDConfig.Enemies`：敵人血量、速度、獎勵
+- `TDConfig.GetWave`：每一波出什麼怪
+- `TDConfig.Waypoints`：敵人路線
+- `TDConfig.Rarities`：抽卡機率

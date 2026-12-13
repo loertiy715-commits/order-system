@@ -1,0 +1,17 @@
+{
+  "name": "AnimeTowerDefense",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "TDConfig": { "$path": "src/ReplicatedStorage/TDConfig.lua" }
+    },
+    "ServerScriptService": {
+      "GameManager": { "$path": "src/ServerScriptService/GameManager.server.lua" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "TDClient": { "$path": "src/StarterPlayerScripts/TDClient.client.lua" }
+      }
+    }
+  }
+}
