@@ -403,6 +403,190 @@ function TDModels.BuildUnit(name, rootCF, opts)
 	end
 
 	------------------------------------------------------------
+	-- 精緻細節：布料花紋、滾邊、徽章、護肩、護腕、靴子
+	-- （opts.Detail == false 時省略花紋，零件比較少）
+	------------------------------------------------------------
+	local TH = 0.03 -- 貼片厚度
+	-- 在方塊表面貼一片薄片。face：F 前(-Z) / B 後(+Z) / R 右(+X) / L 左(-X)
+	-- c = 表面中心（站直座標），u = 表面上的左右偏移，v = 上下偏移
+	local function plate(bone, c, face, u, v, w, h, color, rot, kind, props, lift)
+		local d = TH / 2 + 0.004 + (lift or 0)
+		local cf
+		if face == "F" then
+			cf = CFrame.new(c + Vector3.new(u, v, -d))
+		elseif face == "B" then
+			cf = CFrame.new(c + Vector3.new(-u, v, d)) * A(0, 180, 0)
+		elseif face == "R" then
+			cf = CFrame.new(c + Vector3.new(d, v, u)) * A(0, -90, 0)
+		else
+			cf = CFrame.new(c + Vector3.new(-d, v, -u)) * A(0, 90, 0)
+		end
+		return add(bone, Vector3.new(w, h, TH), cf * A(0, 0, rot or 0), color, props, kind)
+	end
+	local NORMAL = { F = Vector3.new(0, 0, -1), B = Vector3.new(0, 0, 1), R = Vector3.new(1, 0, 0), L = Vector3.new(-1, 0, 0) }
+	local function faceAxes(face)
+		if face == "F" then return Vector3.new(1, 0, 0) end
+		if face == "B" then return Vector3.new(-1, 0, 0) end
+		if face == "R" then return Vector3.new(0, 0, 1) end
+		return Vector3.new(0, 0, -1)
+	end
+
+	-- 在一塊 W×H 的區域鋪花紋
+	local pc = look.PatternColor or accent
+	local pc2 = look.PatternColor2 or darker(pc, 0.7)
+	local function pattern(kind, bone, c, face, W, H)
+		local function grid(sp, fn)
+			local cols, rows = math.max(1, math.floor(W / sp)), math.max(1, math.floor(H / sp))
+			for j = 1, rows do
+				for i = 1, cols do
+					local u = (i - (cols + 1) / 2) * sp
+					local v = (j - (rows + 1) / 2) * sp
+					if j % 2 == 0 then u += sp / 2 end
+					if math.abs(u) <= W / 2 - 0.05 then fn(u, v, i, j) end
+				end
+			end
+		end
+		if kind == "Diamonds" then
+			grid(0.42, function(u, v) plate(bone, c, face, u, v, 0.2, 0.2, pc, 45) end)
+		elseif kind == "Dots" then
+			grid(0.4, function(u, v) plate(bone, c, face, u, v, 0.17, 0.17, pc, 0, "ball") end)
+		elseif kind == "Sakura" then
+			grid(0.5, function(u, v)
+				plate(bone, c, face, u, v, 0.24, 0.24, pc, 0, "ball")
+				plate(bone, c, face, u, v, 0.09, 0.09, pc2, 0, "ball", nil, TH)
+			end)
+		elseif kind == "Stars" then
+			grid(0.5, function(u, v)
+				plate(bone, c, face, u, v, 0.17, 0.17, pc, 0, nil, { Material = Enum.Material.Neon })
+				plate(bone, c, face, u, v, 0.17, 0.17, pc, 45, nil, { Material = Enum.Material.Neon })
+			end)
+		elseif kind == "Stripes" then
+			local n = math.max(1, math.floor(H / 0.3))
+			for j = 1, n do
+				plate(bone, c, face, 0, (j - (n + 1) / 2) * 0.3, W - 0.04, 0.08, pc)
+			end
+		elseif kind == "Chevron" then
+			grid(0.42, function(u, v)
+				plate(bone, c, face, u - 0.08, v, 0.2, 0.07, pc, -35)
+				plate(bone, c, face, u + 0.08, v, 0.2, 0.07, pc, 35)
+			end)
+		elseif kind == "Waves" then
+			local rows = math.max(1, math.floor(H / 0.34))
+			local segs = math.max(2, math.floor(W / 0.22))
+			for j = 1, rows do
+				for i = 1, segs do
+					local u = (i - (segs + 1) / 2) * (W - 0.1) / segs
+					plate(bone, c, face, u, (j - (rows + 1) / 2) * 0.34, 0.24, 0.07, i % 2 == 0 and pc or pc2, i % 2 == 0 and 30 or -30)
+				end
+			end
+		elseif kind == "Lightning" then
+			grid(0.62, function(u, v)
+				plate(bone, c, face, u + 0.04, v + 0.12, 0.07, 0.22, pc, -25, nil, { Material = Enum.Material.Neon })
+				plate(bone, c, face, u, v, 0.18, 0.06, pc, 20, nil, { Material = Enum.Material.Neon })
+				plate(bone, c, face, u - 0.04, v - 0.12, 0.07, 0.22, pc, -25, nil, { Material = Enum.Material.Neon })
+			end)
+		elseif kind == "Scales" then
+			grid(0.3, function(u, v, i, j) plate(bone, c, face, u, v, 0.3, 0.26, (i + j) % 2 == 0 and pc or pc2, 0, "ball") end)
+		elseif kind == "Flames" then
+			local n = math.max(2, math.floor(W / 0.3))
+			local right, nrm = faceAxes(face), NORMAL[face]
+			for i = 1, n do
+				local u = (i - (n + 1) / 2) * (W - 0.1) / n
+				local len = (i % 2 == 0) and H * 0.75 or H * 0.5
+				local base = c + right * u + Vector3.new(0, -H / 2, 0) + nrm * (TH / 2 + 0.006)
+				spike(bone, base, Vector3.new(0, 1, 0) + right * (u * 0.15), nrm, len, 0.3, TH, pc, { Material = Enum.Material.Neon })
+			end
+		end
+	end
+
+	local P = look.Pattern
+	if P and opts.Detail ~= false then
+		local regions = {}
+		local function region(bone, c, face, W, H) table.insert(regions, { bone, c, face, W, H }) end
+		-- 背後一定有
+		if not table.find(look.Accessories or {}, "Cape") then
+			region("Waist", Vector3.new(0, 3.42, 0.475), "B", 1.6, 1.1)
+		end
+		if outfit == "Coat" then
+			region("Body", Vector3.new(0, 1.8, 0.55), "B", 1.7, 1.3)
+			for _, s in ipairs({ -1, 1 }) do region("Body", Vector3.new(s * 0.6, 1.8, -0.55), "F", 0.55, 1.3) end
+		elseif outfit == "Robe" then
+			for _, s in ipairs({ -1, 1 }) do region("Body", Vector3.new(s * 0.55, 1.3, -0.575), "F", 0.75, 1.5) end
+		elseif outfit == "Dress" then
+			region("Body", Vector3.new(0, 2.12, -0.65), "F", 2.0, 0.6)
+			region("Waist", Vector3.new(0, 3.3, -0.475), "F", 1.5, 0.75)
+		elseif outfit == "Kimono" then
+			for _, s in ipairs({ 1, -1 }) do region(s == 1 and "RHip" or "LHip", Vector3.new(s * 0.47, 1.8, -0.51), "F", 0.9, 0.85) end
+			region("Waist", Vector3.new(0, 3.5, -0.475), "F", 1.6, 0.7)
+		elseif outfit == "Armor" then
+			for _, s in ipairs({ -1, 1 }) do region("Body", Vector3.new(s * 0.45, 2.1, -0.6), "F", 0.8, 0.6) end
+		elseif outfit == "Ninja" then
+			region("Waist", Vector3.new(0, 3.35, -0.475), "F", 1.6, 1.0)
+			for _, s in ipairs({ 1, -1 }) do region(s == 1 and "RHip" or "LHip", Vector3.new(s * 0.47, 1.85, -0.45), "F", 0.8, 0.75) end
+		else -- Uniform：外套兩側
+			for _, s in ipairs({ -1, 1 }) do region("Waist", Vector3.new(s * 0.66, 3.3, -0.475), "F", 0.42, 0.95) end
+		end
+		-- 袖子外側
+		for _, s in ipairs({ 1, -1 }) do
+			local bw = wide and 0.43 or 0.37
+			region(s == 1 and "RShoulder" or "LShoulder", Vector3.new(s * (1.3 + bw), 3.35, 0), s == 1 and "R" or "L", 0.7, 0.75)
+		end
+		for _, r in ipairs(regions) do pattern(P, r[1], r[2], r[3], r[4], r[5]) end
+	end
+
+	-- 滾邊：上衣下襬、肩口、手套、靴子
+	local trim = look.Trim or (outfit == "Armor" and GOLD or accent)
+	if outfit ~= "Armor" and outfit ~= "Kimono" and outfit ~= "Robe" then
+		add("Waist", Vector3.new(1.83, 0.07, 0.98), at(0, 2.76, 0), trim)
+	end
+	for _, s in ipairs({ 1, -1 }) do
+		local R = s == 1
+		local sh, el, knee = R and "RShoulder" or "LShoulder", R and "RElbow" or "LElbow", R and "RKnee" or "LKnee"
+		local x, lx = s * 1.3, s * 0.47
+		if not wide then
+			add(sh, Vector3.new(0.76, 0.07, 0.82), at(x, 2.93, 0), trim)                       -- 袖口線
+		end
+		add(el, Vector3.new(0.68, 0.06, 0.74), at(x, 1.7, 0), darker(handC, 0.8))             -- 手掌下緣
+		add(knee, Vector3.new(0.92, 0.12, 0.3), at(lx, 0.62, -0.5), darker(shoeC, 0.75))      -- 鞋頭
+		add(knee, Vector3.new(0.92, 0.07, 1.14), at(lx, 0.69, -0.09), trim)                   -- 靴口
+		add(knee, Vector3.new(0.2, 0.14, 0.05), at(lx, 0.52, -0.66), METAL, { Material = Enum.Material.Metal }) -- 扣環
+		if outfit == "Ninja" or outfit == "Coat" or outfit == "Uniform" then
+			add(knee, Vector3.new(0.6, 0.32, 0.1), at(lx, 1.28, -0.47), darker(pantsC, 0.7))   -- 護膝
+		end
+	end
+
+	-- 傳奇以上：胸前徽章、層疊護肩
+	if Config.HighRarity[def.Rarity] then
+		local ex = (outfit == "Uniform" or outfit == "Coat" or outfit == "Robe") and -0.55 or 0
+		local ey = (outfit == "Dress") and 3.4 or 3.75
+		if outfit ~= "Armor" then
+			plate("Waist", Vector3.new(0, 3.395, -0.475), "F", ex, ey - 3.395, 0.34, 0.34, GOLD, 45, nil, nil, 0.02)
+			plate("Waist", Vector3.new(0, 3.395, -0.475), "F", ex, ey - 3.395, 0.2, 0.2, glow, 45, nil, { Material = Enum.Material.Neon }, 0.05)
+		end
+		if outfit ~= "Armor" and outfit ~= "Dress" then
+			for _, s in ipairs({ 1, -1 }) do
+				local sh = s == 1 and "RShoulder" or "LShoulder"
+				local x = s * 1.3
+				add(sh, Vector3.new(1.0, 0.2, 1.0), at(x + s * 0.06, 3.98, 0), accent)
+				add(sh, Vector3.new(0.92, 0.16, 0.92), at(x + s * 0.12, 3.8, 0), darker(accent, 0.7))
+				add(sh, Vector3.new(0.86, 0.06, 0.94), at(x + s * 0.06, 3.9, 0), GOLD)
+				add(sh, Vector3.new(0.06, 0.2, 0.2), at(x + s * 0.58, 3.85, 0), glow, { Material = Enum.Material.Neon })
+				if high then -- 神話以上：護肩尖刺
+					spike(sh, Vector3.new(x + s * 0.25, 4.05, 0), Vector3.new(s * 0.5, 1, 0), Vector3.new(0, 0, 1), 0.5, 0.3, 0.2, GOLD)
+				end
+			end
+		end
+	end
+	-- 神話以上：護腕
+	if high then
+		for _, s in ipairs({ 1, -1 }) do
+			local el = s == 1 and "RElbow" or "LElbow"
+			add(el, Vector3.new(0.76, 0.32, 0.82), at(s * 1.3, 2.45, 0), GOLD, { Material = Enum.Material.Metal })
+			plate(el, Vector3.new(s * 1.3, 2.45, -0.41), "F", 0, 0, 0.16, 0.16, glow, 45, nil, { Material = Enum.Material.Neon })
+		end
+	end
+
+	------------------------------------------------------------
 	-- 臉（貼在圓柱形的頭上）
 	------------------------------------------------------------
 	local function onFace(size, x, y, lift, color, props, roll, kind)
@@ -584,6 +768,11 @@ function TDModels.BuildUnit(name, rootCF, opts)
 			for _, s in ipairs({ -1, 1 }) do
 				add("Waist", Vector3.new(0.18, 0.18, 0.18), at(s * 0.55, 3.95, -0.52), GOLD, nil, "ball")
 			end
+			local capeCF = at(0, 2.95, 0.66) * A(-7, 0, 0)                                     -- 披風上的紋章
+			add("Waist", Vector3.new(0.95, 0.95, 0.04), capeCF * CFrame.new(0, 0, 0.07) * A(0, 0, 45), GOLD)
+			add("Waist", Vector3.new(0.75, 0.75, 0.04), capeCF * CFrame.new(0, 0, 0.1) * A(0, 0, 45), darker(accent, 0.55))
+			add("Waist", Vector3.new(0.36, 0.36, 0.04), capeCF * CFrame.new(0, 0, 0.13), glow, { Material = Enum.Material.Neon }, "ball")
+			add("Waist", Vector3.new(2.22, 0.08, 0.12), at(0, 1.05, 0.86) * A(-7, 0, 0), GOLD)
 			if def.Rarity == "Secret" then -- 破碎的下襬
 				for _, x in ipairs({ -0.75, -0.25, 0.25, 0.75 }) do
 					spike("Waist", Vector3.new(x, 0.98, 0.85), Vector3.new(x * 0.2, -1, 0.15), FRONT, 0.55, 0.5, 0.1, accent)

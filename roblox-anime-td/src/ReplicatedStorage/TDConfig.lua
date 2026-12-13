@@ -5,6 +5,9 @@ local TDConfig = {}
 
 TDConfig.GameTitle = "櫻花守衛戰"
 TDConfig.GameSubtitle = "Sakura Guardians"
+
+-- 戰場上的角色要不要畫布料花紋。覺得卡的話改成 false（每隻角色少約 30% 零件）
+TDConfig.BattleDetail = true
 TDConfig.Announcement = "🌸 歡迎來到櫻花守衛戰！限定卡池「九尾妖狐・紅葉」機率提升中！"
 
 ----------------------------------------------------------------
@@ -98,86 +101,86 @@ TDConfig.Units = {
 	BambooSpear = {
 		DisplayName = "竹槍兵・阿竹", Rarity = "Common", Attack = "Single", Effect = "Slash", EffectColor = C(200, 255, 170),
 		Cost = 220, Limit = 4, Damage = 5, Range = 11, Cooldown = 1.1, Upgrades = { 150, 250, 400 }, Weapon = "Spear",
-		Look = { Hair = "Short", Outfit = "Ninja", Accessories = { "Headband" }, HairColor = C(110, 70, 40), Main = C(120, 150, 90), Accent = C(90, 160, 70), Eye = C(120, 80, 40) },
+		Look = { Pattern = "Stripes", PatternColor = C(70, 110, 50), Hair = "Short", Outfit = "Ninja", Accessories = { "Headband" }, HairColor = C(110, 70, 40), Main = C(120, 150, 90), Accent = C(90, 160, 70), Eye = C(120, 80, 40) },
 	},
 	PaperTalisman = {
 		DisplayName = "符紙學徒・小符", Rarity = "Common", Attack = "Single", Effect = "Beam", EffectColor = C(255, 120, 200),
 		Cost = 250, Limit = 4, Damage = 3, Range = 15, Cooldown = 0.9, Upgrades = { 150, 250, 400 }, Weapon = "Fan",
-		Look = { Hair = "Bun", Outfit = "Kimono", Accessories = {}, HairColor = C(240, 150, 190), Main = C(250, 250, 240), Accent = C(230, 60, 90), Eye = C(230, 90, 160), Blush = true },
+		Look = { Pattern = "Sakura", PatternColor = C(255, 150, 190), PatternColor2 = C(255, 230, 120), Hair = "Bun", Outfit = "Kimono", Accessories = {}, HairColor = C(240, 150, 190), Main = C(250, 250, 240), Accent = C(230, 60, 90), Eye = C(230, 90, 160), Blush = true },
 	},
 	ShadowPup = {
 		DisplayName = "見習忍者・小影", Rarity = "Common", Attack = "Single", Effect = "Slash", EffectColor = C(170, 170, 255),
 		Cost = 260, Limit = 4, Damage = 4, Range = 10, Cooldown = 0.6, Upgrades = { 160, 260, 420 }, Weapon = "Dagger",
-		Look = { Hair = "Spiky", Outfit = "Ninja", Accessories = { "Mask", "Scarf" }, HairColor = C(40, 40, 60), Main = C(50, 50, 70), Accent = C(200, 60, 60), Eye = C(120, 120, 255) },
+		Look = { Pattern = "Chevron", PatternColor = C(160, 40, 50), Hair = "Spiky", Outfit = "Ninja", Accessories = { "Mask", "Scarf" }, HairColor = C(40, 40, 60), Main = C(50, 50, 70), Accent = C(200, 60, 60), Eye = C(120, 120, 255) },
 	},
 	-- 稀有
 	WoodBlade = {
 		DisplayName = "木刀少年・小翔", Rarity = "Rare", Attack = "Single", Effect = "Slash", EffectColor = C(255, 255, 255),
 		Cost = 300, Limit = 4, Damage = 8, Range = 12, Cooldown = 1.0, Upgrades = { 200, 350, 600 }, Weapon = "Katana",
-		Look = { Hair = "Spiky", Outfit = "Uniform", Accessories = { "Headband" }, HairColor = C(40, 40, 50), Main = C(60, 90, 160), Accent = C(220, 50, 50), Eye = C(60, 120, 230) },
+		Look = { Pattern = "Stripes", PatternColor = C(40, 60, 120), Hair = "Spiky", Outfit = "Uniform", Accessories = { "Headband" }, HairColor = C(40, 40, 50), Main = C(60, 90, 160), Accent = C(220, 50, 50), Eye = C(60, 120, 230) },
 	},
 	Archer = {
 		DisplayName = "弓道少女・小葵", Rarity = "Rare", Attack = "Single", Effect = "Beam", EffectColor = C(180, 255, 140),
 		Cost = 350, Limit = 4, Damage = 6, Range = 22, Cooldown = 0.8, Upgrades = { 250, 400, 650 }, Weapon = "Bow",
-		Look = { Hair = "Ponytail", Outfit = "Kimono", Accessories = {}, HairColor = C(90, 200, 120), Main = C(240, 240, 240), Accent = C(60, 60, 80), Eye = C(60, 170, 90), Blush = true },
+		Look = { Pattern = "Waves", PatternColor = C(110, 200, 140), PatternColor2 = C(200, 200, 210), Hair = "Ponytail", Outfit = "Kimono", Accessories = {}, HairColor = C(90, 200, 120), Main = C(240, 240, 240), Accent = C(60, 60, 80), Eye = C(60, 170, 90), Blush = true },
 	},
 	Brawler = {
 		DisplayName = "鐵拳番長・剛", Rarity = "Rare", Attack = "Splash", Splash = 5, Effect = "Burst", EffectColor = C(255, 170, 80),
 		Cost = 400, Limit = 3, Damage = 7, Range = 10, Cooldown = 1.3, Upgrades = { 250, 450, 700 }, Weapon = "Fists",
-		Look = { Hair = "Spiky", Outfit = "Coat", Accessories = { "Scarf" }, HairColor = C(230, 120, 40), Main = C(30, 30, 30), Accent = C(240, 240, 240), Eye = C(230, 120, 30) },
+		Look = { Pattern = "Flames", PatternColor = C(255, 130, 40), Hair = "Spiky", Outfit = "Coat", Accessories = { "Scarf" }, HairColor = C(230, 120, 40), Main = C(30, 30, 30), Accent = C(240, 240, 240), Eye = C(230, 120, 30) },
 	},
 	IceMiko = {
 		DisplayName = "冰結巫女・雪乃", Rarity = "Rare", Attack = "Single", Effect = "Beam", EffectColor = C(140, 220, 255), Slow = 0.5, SlowTime = 2,
 		Cost = 500, Limit = 3, Damage = 6, Range = 17, Cooldown = 1.0, Upgrades = { 400, 650, 1000 }, Weapon = "Staff",
-		Look = { Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars" }, HairColor = C(230, 245, 255), Main = C(250, 250, 250), Accent = C(200, 40, 60), Eye = C(90, 190, 255), Blush = true },
+		Look = { Pattern = "Stars", PatternColor = C(140, 210, 255), Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars" }, HairColor = C(230, 245, 255), Main = C(250, 250, 250), Accent = C(200, 40, 60), Eye = C(90, 190, 255), Blush = true },
 	},
 	Merchant = {
 		DisplayName = "招財商人・金太", Rarity = "Rare", Attack = "Farm", Income = 150,
 		Cost = 500, Limit = 3, Damage = 0, Range = 0, Cooldown = 1, Upgrades = { 600, 1000, 1600 }, Weapon = "None",
-		Look = { Hair = "Short", Outfit = "Robe", Accessories = { "MerchantHat" }, HairColor = C(250, 210, 60), Main = C(40, 140, 70), Accent = C(150, 100, 40), Eye = C(220, 170, 30) },
+		Look = { Pattern = "Dots", PatternColor = C(255, 205, 70), Hair = "Short", Outfit = "Robe", Accessories = { "MerchantHat" }, HairColor = C(250, 210, 60), Main = C(40, 140, 70), Accent = C(150, 100, 40), Eye = C(220, 170, 30) },
 	},
 	Gearheart = {
 		DisplayName = "機械少女・齒輪", Rarity = "Rare", Attack = "Splash", Splash = 6, Effect = "Burst", EffectColor = C(255, 220, 120),
 		Cost = 550, Limit = 3, Damage = 10, Range = 18, Cooldown = 1.8, Upgrades = { 400, 700, 1100 }, Weapon = "Cannon",
-		Look = { Hair = "Twintail", Outfit = "Dress", Accessories = { "Goggles" }, HairColor = C(255, 140, 60), Main = C(90, 70, 60), Accent = C(220, 180, 90), Eye = C(255, 150, 50), Blush = true },
+		Look = { Pattern = "Diamonds", PatternColor = C(220, 180, 90), Hair = "Twintail", Outfit = "Dress", Accessories = { "Goggles" }, HairColor = C(255, 140, 60), Main = C(90, 70, 60), Accent = C(220, 180, 90), Eye = C(255, 150, 50), Blush = true },
 	},
 	-- 傳奇
 	FireMage = {
 		DisplayName = "炎之術士・焰", Rarity = "Legendary", Attack = "Splash", Splash = 7, Effect = "Burst", EffectColor = C(255, 90, 30),
 		Cost = 650, Limit = 3, Damage = 16, Range = 16, Cooldown = 2.0, Upgrades = { 450, 750, 1200 }, Weapon = "Staff",
-		Look = { Hair = "Long", Outfit = "Robe", Accessories = { "WitchHat", "Cape" }, HairColor = C(220, 40, 40), Main = C(120, 20, 20), Accent = C(150, 25, 25), Eye = C(255, 80, 40), Blush = true },
+		Look = { Pattern = "Flames", PatternColor = C(255, 120, 30), Hair = "Long", Outfit = "Robe", Accessories = { "WitchHat", "Cape" }, HairColor = C(220, 40, 40), Main = C(120, 20, 20), Accent = C(150, 25, 25), Eye = C(255, 80, 40), Blush = true },
 	},
 	ThunderSamurai = {
 		DisplayName = "雷霆武士・迅", Rarity = "Legendary", Attack = "Splash", Splash = 8, Effect = "Lightning", EffectColor = C(255, 240, 90),
 		Cost = 1200, Limit = 3, Damage = 40, Range = 18, Cooldown = 2.4, Upgrades = { 900, 1500, 2400, 3500 }, Weapon = "Katana",
-		Look = { Hair = "Bun", Outfit = "Armor", Accessories = { "Headband", "Cape" }, HairColor = C(255, 230, 80), Main = C(50, 40, 90), Accent = C(255, 220, 60), Eye = C(255, 220, 60) },
+		Look = { Pattern = "Lightning", PatternColor = C(255, 230, 80), Hair = "Bun", Outfit = "Armor", Accessories = { "Headband", "Cape" }, HairColor = C(255, 230, 80), Main = C(50, 40, 90), Accent = C(255, 220, 60), Eye = C(255, 220, 60) },
 	},
 	ShadowSniper = {
 		DisplayName = "暗影狙擊手・夜", Rarity = "Legendary", Attack = "Single", Effect = "Beam", EffectColor = C(170, 60, 255),
 		Cost = 1000, Limit = 3, Damage = 85, Range = 45, Cooldown = 3.0, Upgrades = { 800, 1400, 2200, 3200 }, Weapon = "Bow",
-		Look = { Hair = "Short", Outfit = "Coat", Accessories = { "Mask", "Scarf" }, HairColor = C(30, 30, 40), Main = C(70, 20, 110), Accent = C(90, 30, 140), Eye = C(170, 70, 255) },
+		Look = { Pattern = "Diamonds", PatternColor = C(150, 60, 220), Hair = "Short", Outfit = "Coat", Accessories = { "Mask", "Scarf" }, HairColor = C(30, 30, 40), Main = C(70, 20, 110), Accent = C(90, 30, 140), Eye = C(170, 70, 255) },
 	},
 	TideCaptain = {
 		DisplayName = "怒濤船長・浪", Rarity = "Legendary", Attack = "Splash", Splash = 9, Effect = "Burst", EffectColor = C(60, 170, 255),
 		Cost = 1100, Limit = 3, Damage = 30, Range = 16, Cooldown = 2.2, Upgrades = { 850, 1450, 2300, 3300 }, Weapon = "Greatsword",
-		Look = { Hair = "Long", Outfit = "Coat", Accessories = { "CaptainHat" }, HairColor = C(20, 60, 110), Main = C(30, 50, 100), Accent = C(240, 200, 80), Eye = C(60, 170, 255) },
+		Look = { Pattern = "Waves", PatternColor = C(240, 200, 80), PatternColor2 = C(90, 170, 255), Hair = "Long", Outfit = "Coat", Accessories = { "CaptainHat" }, HairColor = C(20, 60, 110), Main = C(30, 50, 100), Accent = C(240, 200, 80), Eye = C(60, 170, 255) },
 	},
 	-- 神話
 	SkyDragon = {
 		DisplayName = "天空龍姬・蒼", Rarity = "Mythic", Attack = "Splash", Splash = 11, Effect = "Lightning", EffectColor = C(80, 220, 255),
 		Cost = 3000, Limit = 1, Damage = 130, Range = 26, Cooldown = 2.8, Upgrades = { 2000, 3500, 5000, 7000, 9000 }, Weapon = "Staff",
-		Look = { Hair = "Long", Outfit = "Dress", Accessories = { "Horns", "Halo", "Cape" }, HairColor = C(60, 140, 255), Main = C(240, 240, 255), Accent = C(80, 220, 255), Eye = C(60, 200, 255), Blush = true },
+		Look = { Pattern = "Scales", PatternColor = C(150, 210, 255), PatternColor2 = C(90, 150, 240), Hair = "Long", Outfit = "Dress", Accessories = { "Horns", "Halo", "Cape" }, HairColor = C(60, 140, 255), Main = C(240, 240, 255), Accent = C(80, 220, 255), Eye = C(60, 200, 255), Blush = true },
 	},
 	NineTailFox = {
 		DisplayName = "九尾妖狐・紅葉", Rarity = "Mythic", Attack = "Splash", Splash = 10, Effect = "Burst", EffectColor = C(255, 120, 40),
 		Cost = 2800, Limit = 1, Damage = 110, Range = 24, Cooldown = 2.4, Upgrades = { 1900, 3300, 4800, 6800, 8800 }, Weapon = "Fan",
-		Look = { Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars", "FoxTails" }, HairColor = C(255, 140, 60), Main = C(160, 30, 40), Accent = C(255, 210, 80), Bottom = C(70, 20, 35), Eye = C(255, 180, 40), Blush = true },
+		Look = { Pattern = "Sakura", PatternColor = C(255, 200, 80), PatternColor2 = C(255, 90, 60), Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars", "FoxTails" }, HairColor = C(255, 140, 60), Main = C(160, 30, 40), Accent = C(255, 210, 80), Bottom = C(70, 20, 35), Eye = C(255, 180, 40), Blush = true },
 	},
 	-- 神秘
 	VoidEmpress = {
 		DisplayName = "虛空女帝・零", Rarity = "Secret", Attack = "Splash", Splash = 12, Effect = "Lightning", EffectColor = C(20, 255, 200),
 		Cost = 4500, Limit = 1, Damage = 220, Range = 30, Cooldown = 2.5, Upgrades = { 3000, 5000, 7000, 9000, 12000 }, Weapon = "Scythe",
-		Look = { Hair = "Twintail", Outfit = "Dress", Accessories = { "Crown", "Cape" }, HairColor = C(15, 15, 25), Main = C(40, 0, 60), Accent = C(20, 255, 200), Eye = C(255, 40, 200) },
+		Look = { Pattern = "Stars", PatternColor = C(20, 255, 200), Hair = "Twintail", Outfit = "Dress", Accessories = { "Crown", "Cape" }, HairColor = C(15, 15, 25), Main = C(40, 0, 60), Accent = C(20, 255, 200), Eye = C(255, 40, 200) },
 	},
 }
 

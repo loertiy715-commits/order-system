@@ -380,7 +380,7 @@ function Match:Place(player, name, pos, yaw)
 	yaw = (typeof(yaw) == "number" and yaw == yaw) and yaw or 0
 	local world = self.origin + localPos
 	local prog = TDData.GetProgress(player, name)
-	local model = TDModels.BuildUnit(name, CFrame.new(world) * CFrame.Angles(0, yaw, 0))
+	local model = TDModels.BuildUnit(name, CFrame.new(world) * CFrame.Angles(0, yaw, 0), { Detail = Config.BattleDetail })
 	local rar = Config.Rarities[def.Rarity]
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Tag"
