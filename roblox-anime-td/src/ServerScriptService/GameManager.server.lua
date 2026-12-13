@@ -30,6 +30,7 @@ local ProfileUpdated = makeRemote("RemoteEvent", "ProfileUpdated") -- 存檔資�
 local SummonFn = makeRemote("RemoteFunction", "Summon")
 local EquipFn = makeRemote("RemoteFunction", "Equip")
 local GetProfileFn = makeRemote("RemoteFunction", "GetProfile")
+local StarUpFn = makeRemote("RemoteFunction", "StarUp")
 
 ----------------------------------------------------------------
 -- 遊戲狀態
@@ -83,6 +84,7 @@ local function defaultProfile()
 		Equipped = { Config.StarterUnit },
 		UnitLevel = { [Config.StarterUnit] = 1 },
 		UnitXP = { [Config.StarterUnit] = 0 },
+		UnitStars = { [Config.StarterUnit] = 1 },
 	}
 end
 
@@ -105,6 +107,14 @@ local function sanitize(data)
 	end
 	for name in pairs(data.UnitXP) do
 		if not data.Units[name] then data.UnitXP[name] = nil end
+	end
+	data.UnitStars = type(data.UnitStars) == "table" and data.UnitStars or {}
+	for name in pairs(data.UnitStars) do
+		if not data.Units[name] then data.UnitStars[name] = nil end
+	end
+	for name, count in pairs(data.Units) do
+		data.Units[name] = math.max(1, math.floor(tonumber(count) or 1))
+		data.UnitStars[name] = math.clamp(math.floor(tonumber(data.UnitStars[name]) or 1), 1, Config.MaxStars)
 	end
 	for name in pairs(data.Units) do
 		data.UnitLevel[name] = math.clamp(math.floor(tonumber(data.UnitLevel[name]) or 1), 1, Config.MaxUnitLevel)
@@ -168,6 +178,11 @@ end
 local function getUnitLevel(player, name)
 	local data = profiles[player]
 	return data and data.UnitLevel[name] or 1
+end
+
+local function getUnitStars(player, name)
+	local data = profiles[player]
+	return data and data.UnitStars[name] or 1
 end
 
 -- 給角色經驗值，會自動升級。回傳是否有升級（不會自己 push，呼叫的人負責）
@@ -283,9 +298,10 @@ SummonFn.OnServerInvoke = function(player, count)
 		data.Units[name] = (data.Units[name] or 0) + 1
 		data.UnitLevel[name] = data.UnitLevel[name] or 1
 		data.UnitXP[name] = data.UnitXP[name] or 0
+		data.UnitStars[name] = data.UnitStars[name] or 1
 		table.insert(results, name)
 		local rar = Config.Units[name].Rarity
-		if rar == "Legendary" or rar == "Mythic" then
+		if Config.HighRarity[rar] then
 			notifyAll(("✨ %s 抽到了【%s】%s！"):format(
 				player.DisplayName, Config.Rarities[rar].DisplayName, Config.Units[name].DisplayName))
 		end
@@ -310,6 +326,35 @@ EquipFn.OnServerInvoke = function(player, name)
 	end
 	pushProfile(player)
 	return true
+end
+
+-- 升星：消耗重複角色
+StarUpFn.OnServerInvoke = function(player, name)
+	local data = profiles[player]
+	if not data or typeof(name) ~= "string" or not data.Units[name] then
+		return false, "你沒有這個角色"
+	end
+	local stars = data.UnitStars[name] or 1
+	if stars >= Config.MaxStars then
+		return false, "已經是最高星級"
+	end
+	local cost = Config.StarCost(stars)
+	local dupes = data.Units[name] - 1
+	if dupes < cost then
+		return false, ("需要 %d 個重複角色（目前 %d 個）"):format(cost, dupes)
+	end
+	data.Units[name] -= cost
+	data.UnitStars[name] = stars + 1
+	-- 已經放在場上的同名角色也立刻變強
+	for _, u in pairs(state.units) do
+		if u.owner == player and u.name == name then
+			u.stars = stars + 1
+			u.stats = Config.GetStats(u.name, u.level, u.unitLevel, u.stars)
+			u.model:SetAttribute("Stars", u.stars)
+		end
+	end
+	pushProfile(player)
+	return true, stars + 1
 end
 
 GetProfileFn.OnServerInvoke = function(player)
@@ -636,9 +681,10 @@ local function updateTag(model)
 	local head = model:FindFirstChild("Head")
 	local label = head and head:FindFirstChild("Tag") and head.Tag:FindFirstChild("Label")
 	if label then
-		label.Text = ("%s Lv.%d\n強化 %s"):format(
+		label.Text = ("%s Lv.%d\n%s  強化 %s"):format(
 			Config.Units[name].DisplayName,
 			model:GetAttribute("UnitLevel") or 1,
+			string.rep("★", model:GetAttribute("Stars") or 1),
 			level >= max and "MAX" or (level .. "/" .. max))
 	end
 end
@@ -705,14 +751,14 @@ local function buildUnitModel(name, pos, owner)
 
 	-- 高稀有度光效
 	local platform = model:FindFirstChild("Platform")
-	if def.Rarity == "Legendary" or def.Rarity == "Mythic" then
+	if Config.HighRarity[def.Rarity] then
 		local light = Instance.new("PointLight")
 		light.Color = rar.Color
 		light.Range = 12
 		light.Brightness = 2
 		light.Parent = platform
 	end
-	if def.Rarity == "Mythic" then
+	if def.Rarity == "Mythic" or def.Rarity == "Secret" then
 		local pe = Instance.new("ParticleEmitter")
 		pe.Color = ColorSequence.new(rar.Color)
 		pe.LightEmission = 1
@@ -794,9 +840,12 @@ local function placeUnit(player, name, pos)
 	state.nextUnitId += 1
 	local id = state.nextUnitId
 	local unitLevel = getUnitLevel(player, name)
+	local stars = getUnitStars(player, name)
 	local model = buildUnitModel(name, pos, player)
 	model:SetAttribute("UnitId", id)
 	model:SetAttribute("UnitLevel", unitLevel)
+	model:SetAttribute("Stars", stars)
+	model:GetAttributeChangedSignal("Stars"):Connect(function() updateTag(model) end)
 	updateTag(model)
 	state.units[id] = {
 		id = id,
@@ -808,7 +857,8 @@ local function placeUnit(player, name, pos)
 		level = 1,
 		spent = def.Cost,
 		unitLevel = unitLevel,
-		stats = Config.GetStats(name, 1, unitLevel),
+		stars = stars,
+		stats = Config.GetStats(name, 1, unitLevel, stars),
 		lastAttack = 0,
 	}
 end
@@ -827,7 +877,7 @@ local function upgradeUnit(player, id)
 	yen.Value -= cost
 	u.level += 1
 	u.spent += cost
-	u.stats = Config.GetStats(u.name, u.level, u.unitLevel)
+	u.stats = Config.GetStats(u.name, u.level, u.unitLevel, u.stars)
 	u.model:SetAttribute("Level", u.level)
 	u.model:SetAttribute("Spent", u.spent)
 	updateTag(u.model)

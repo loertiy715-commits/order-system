@@ -17,6 +17,7 @@ local ProfileUpdated = remotes:WaitForChild("ProfileUpdated")
 local SummonFn = remotes:WaitForChild("Summon")
 local EquipFn = remotes:WaitForChild("Equip")
 local GetProfileFn = remotes:WaitForChild("GetProfile")
+local StarUpFn = remotes:WaitForChild("StarUp")
 local mapFolder = workspace:WaitForChild("TDMap")
 local unitFolder = workspace:WaitForChild("TDUnits")
 
@@ -24,6 +25,10 @@ local profile = { Gems = 0, Units = {}, Equipped = {}, UnitLevel = {}, UnitXP = 
 
 local function unitLevelOf(name)
 	return (profile.UnitLevel and profile.UnitLevel[name]) or 1
+end
+
+local function starsOf(name)
+	return (profile.UnitStars and profile.UnitStars[name]) or 1
 end
 
 ----------------------------------------------------------------
@@ -175,7 +180,7 @@ local function refreshHotbar()
 		if name then
 			local def = Config.Units[name]
 			local s = stroke(slot, rarityColor(name), selectedUnit == name and 5 or 3)
-			label(slot, { Size = UDim2.new(0, 70, 0, 18), Position = UDim2.new(1, -76, 0, 5), Text = "Lv." .. unitLevelOf(name), TextColor3 = Color3.fromRGB(255, 225, 90), TextXAlignment = Enum.TextXAlignment.Right })
+			label(slot, { Size = UDim2.new(0, 70, 0, 18), Position = UDim2.new(1, -76, 0, 5), Text = ("★%d Lv.%d"):format(starsOf(name), unitLevelOf(name)), TextColor3 = Color3.fromRGB(255, 225, 90), TextXAlignment = Enum.TextXAlignment.Right })
 			label(slot, { Size = UDim2.new(1, -10, 0, 40), Position = UDim2.new(0, 5, 0, 22), Text = def.DisplayName, TextColor3 = rarityColor(name) })
 			local affordable = myYen() >= def.Cost
 			label(slot, {
@@ -343,10 +348,11 @@ local function refreshInventory()
 		local card = new("Frame", { BackgroundColor3 = Color3.fromRGB(40, 35, 65), LayoutOrder = i, ZIndex = 12 }, invScroll)
 		corner(card, 10)
 		stroke(card, rar.Color, equipped and 4 or 2)
-		label(card, { Size = UDim2.new(1, -10, 0, 20), Position = UDim2.new(0, 5, 0, 4), Text = rar.DisplayName .. "  x" .. profile.Units[name], TextColor3 = rar.Color, ZIndex = 13 })
+		local stars = starsOf(name)
+		label(card, { Size = UDim2.new(1, -10, 0, 20), Position = UDim2.new(0, 5, 0, 4), Text = ("%s %s  x%d"):format(rar.DisplayName, Config.StarText(stars), profile.Units[name]), TextColor3 = rar.Color, ZIndex = 13 })
 		label(card, { Size = UDim2.new(1, -10, 0, 28), Position = UDim2.new(0, 5, 0, 26), Text = def.DisplayName, ZIndex = 13 })
 		local lvl = unitLevelOf(name)
-		local s = Config.GetStats(name, 1, lvl)
+		local s = Config.GetStats(name, 1, lvl, stars)
 		local info
 		if def.Attack == "Farm" then
 			info = ("每波收入 ¥%d\n價格 ¥%d  上限 %d"):format(s.Income, def.Cost, def.Limit)
@@ -375,8 +381,26 @@ local function refreshInventory()
 			BackgroundColor3 = Color3.fromRGB(255, 200, 60), BorderSizePixel = 0, ZIndex = 14,
 		}, barBg)
 		corner(barFill, 4)
+		-- 升星按鈕
+		local dupes = profile.Units[name] - 1
+		local maxStars = stars >= Config.MaxStars
+		local starCost = Config.StarCost(stars)
+		local canStar = not maxStars and dupes >= starCost
+		local starBtn = button(card, {
+			Size = UDim2.new(0.5, -12, 0, 36), Position = UDim2.new(0.5, 2, 1, -44),
+			BackgroundColor3 = canStar and Color3.fromRGB(255, 170, 40) or Color3.fromRGB(80, 75, 100),
+			Text = maxStars and "★MAX" or ("升星 %d/%d"):format(dupes, starCost), ZIndex = 13,
+		})
+		starBtn.MouseButton1Click:Connect(function()
+			local ok, result = StarUpFn:InvokeServer(name)
+			if ok then
+				showToast(("🌟 %s 升到 %d 星！"):format(def.DisplayName, result))
+			elseif result then
+				showToast(result)
+			end
+		end)
 		local b = button(card, {
-			Size = UDim2.new(1, -20, 0, 36), Position = UDim2.new(0, 10, 1, -44),
+			Size = UDim2.new(0.5, -12, 0, 36), Position = UDim2.new(0, 10, 1, -44),
 			BackgroundColor3 = equipped and Color3.fromRGB(200, 70, 70) or Color3.fromRGB(70, 180, 90),
 			Text = equipped and "卸下" or "裝備", ZIndex = 13,
 		})
@@ -545,9 +569,11 @@ local function refreshPanel()
 	panelTitle.Text = def.DisplayName
 	panelTitle.TextColor3 = rarityColor(name)
 	local unitLevel = openModel:GetAttribute("UnitLevel") or 1
-	local s = Config.GetStats(name, level, unitLevel)
-	panelLevel.Text = ("Lv.%d（+%d%%）  強化 %s/%d"):format(
-		unitLevel, math.floor((Config.LevelMultiplier(unitLevel) - 1) * 100 + 0.5),
+	local stars = openModel:GetAttribute("Stars") or 1
+	local s = Config.GetStats(name, level, unitLevel, stars)
+	panelLevel.Text = ("%s Lv.%d（+%d%%）  強化 %s/%d"):format(
+		string.rep("★", stars), unitLevel,
+		math.floor((Config.LevelMultiplier(unitLevel) * Config.StarMultiplier(stars) - 1) * 100 + 0.5),
 		level >= maxLevel and "MAX" or tostring(level), maxLevel)
 	if def.Attack == "Farm" then
 		panelStats.Text = ("每波收入 ¥%d"):format(s.Income)
@@ -571,7 +597,7 @@ end
 local function openPanel(model)
 	closePanel()
 	openModel = model
-	levelConn = model:GetAttributeChangedSignal("Level"):Connect(refreshPanel)
+	levelConn = model.AttributeChanged:Connect(refreshPanel)
 	panel.Visible = true
 	refreshPanel()
 end

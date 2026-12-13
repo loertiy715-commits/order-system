@@ -27,6 +27,11 @@ TDConfig.XPPerWave = 20        -- 每清一波，場上的角色各得多少 XP
 TDConfig.WinXP = 150           -- 通關時，隊伍裡的角色各得多少 XP
 TDConfig.BonusPerLevel = 0.02  -- 每升一級，傷害 / 收入 +2%
 
+-- 星級（用重複角色升星，會存檔）
+TDConfig.MaxStars = 5
+TDConfig.StarDamageBonus = 0.15 -- 每多 1 星，傷害 / 收入 +15%
+TDConfig.StarRangeBonus = 0.03  -- 每多 1 星，射程 +3%
+
 TDConfig.MapSize = 200
 TDConfig.PathWidth = 8
 TDConfig.MinUnitSpacing = 4
@@ -46,13 +51,19 @@ TDConfig.Waypoints = {
 ----------------------------------------------------------------
 -- 稀有度
 ----------------------------------------------------------------
-TDConfig.RarityOrder = { "Rare", "Epic", "Legendary", "Mythic" }
+-- 由低到高；Chance 加起來要等於 100
+TDConfig.RarityOrder = { "Common", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
 TDConfig.Rarities = {
-	Rare      = { DisplayName = "稀有", Chance = 70,  Color = Color3.fromRGB(80, 160, 255) },
-	Epic      = { DisplayName = "史詩", Chance = 24,  Color = Color3.fromRGB(180, 90, 255) },
-	Legendary = { DisplayName = "傳說", Chance = 5.5, Color = Color3.fromRGB(255, 200, 40) },
+	Common    = { DisplayName = "普通", Chance = 45,  Color = Color3.fromRGB(170, 170, 180) },
+	Rare      = { DisplayName = "稀有", Chance = 35,  Color = Color3.fromRGB(80, 160, 255) },
+	Epic      = { DisplayName = "史詩", Chance = 15,  Color = Color3.fromRGB(180, 90, 255) },
+	Legendary = { DisplayName = "傳說", Chance = 4.4, Color = Color3.fromRGB(255, 200, 40) },
 	Mythic    = { DisplayName = "神話", Chance = 0.5, Color = Color3.fromRGB(255, 60, 110) },
+	Secret    = { DisplayName = "秘密", Chance = 0.1, Color = Color3.fromRGB(20, 255, 200) },
 }
+
+-- 高稀有度（抽到會全服公告、模型有光效）
+TDConfig.HighRarity = { Legendary = true, Mythic = true, Secret = true }
 
 ----------------------------------------------------------------
 -- 角色（全部原創）
@@ -61,6 +72,22 @@ TDConfig.Rarities = {
 -- Upgrades: 每次升級的價格（長度 = 可升級次數）
 ----------------------------------------------------------------
 TDConfig.Units = {
+	BambooSpear = {
+		DisplayName = "竹槍兵・阿竹", Rarity = "Common",
+		Attack = "Single", Effect = "Slash", EffectColor = Color3.fromRGB(200, 255, 170),
+		Cost = 220, Limit = 5, Damage = 5, Range = 11, Cooldown = 1.1,
+		Upgrades = { 150, 250, 400 },
+		Weapon = "Sword",
+		Colors = { Hair = Color3.fromRGB(110, 70, 40), Outfit = Color3.fromRGB(120, 150, 90) },
+	},
+	PaperTalisman = {
+		DisplayName = "符紙學徒・小符", Rarity = "Common",
+		Attack = "Single", Effect = "Beam", EffectColor = Color3.fromRGB(255, 120, 200),
+		Cost = 250, Limit = 5, Damage = 3, Range = 15, Cooldown = 0.9,
+		Upgrades = { 150, 250, 400 },
+		Weapon = "Staff",
+		Colors = { Hair = Color3.fromRGB(240, 150, 190), Outfit = Color3.fromRGB(250, 250, 240) },
+	},
 	WoodBlade = {
 		DisplayName = "木刀少年・小翔", Rarity = "Rare",
 		Attack = "Single", Effect = "Slash", EffectColor = Color3.fromRGB(255, 255, 255),
@@ -134,6 +161,14 @@ TDConfig.Units = {
 		Weapon = "Staff",
 		Colors = { Hair = Color3.fromRGB(60, 140, 255), Outfit = Color3.fromRGB(240, 240, 255) },
 	},
+	VoidEmpress = {
+		DisplayName = "虛空女帝・零", Rarity = "Secret",
+		Attack = "Splash", Splash = 12, Effect = "Lightning", EffectColor = Color3.fromRGB(20, 255, 200),
+		Cost = 4500, Limit = 1, Damage = 220, Range = 30, Cooldown = 2.5,
+		Upgrades = { 3000, 5000, 7000, 9000, 12000 },
+		Weapon = "Staff",
+		Colors = { Hair = Color3.fromRGB(15, 15, 25), Outfit = Color3.fromRGB(40, 0, 60) },
+	},
 }
 
 -- 依稀有度分組（抽卡用）
@@ -190,14 +225,31 @@ function TDConfig.LevelMultiplier(unitLevel)
 	return 1 + TDConfig.BonusPerLevel * ((unitLevel or 1) - 1)
 end
 
--- level = 單場強化等級；unitLevel = 永久等級（經驗值）
-function TDConfig.GetStats(name, level, unitLevel)
+-- 星級倍率（1★ = 1.0）
+function TDConfig.StarMultiplier(stars)
+	return 1 + TDConfig.StarDamageBonus * ((stars or 1) - 1)
+end
+
+-- 從 stars 升到 stars+1 需要幾個重複角色
+function TDConfig.StarCost(stars)
+	return stars
+end
+
+-- 顯示用：★★★☆☆
+function TDConfig.StarText(stars)
+	stars = stars or 1
+	return string.rep("★", stars) .. string.rep("☆", TDConfig.MaxStars - stars)
+end
+
+-- level = 單場強化等級；unitLevel = 永久等級（經驗值）；stars = 星級
+function TDConfig.GetStats(name, level, unitLevel, stars)
 	local d = TDConfig.Units[name]
 	local m = level - 1
-	local mult = TDConfig.LevelMultiplier(unitLevel)
+	local mult = TDConfig.LevelMultiplier(unitLevel) * TDConfig.StarMultiplier(stars)
+	local starRange = 1 + TDConfig.StarRangeBonus * ((stars or 1) - 1)
 	return {
 		Damage = math.floor(d.Damage * (1.4 ^ m) * mult + 0.5),
-		Range = d.Range * (1 + 0.08 * m),
+		Range = d.Range * (1 + 0.08 * m) * starRange,
 		Cooldown = d.Cooldown * (0.92 ^ m),
 		Splash = d.Splash,
 		Slow = d.Slow,
