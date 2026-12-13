@@ -20,7 +20,11 @@ local GetProfileFn = remotes:WaitForChild("GetProfile")
 local mapFolder = workspace:WaitForChild("TDMap")
 local unitFolder = workspace:WaitForChild("TDUnits")
 
-local profile = { Gems = 0, Units = {}, Equipped = {} }
+local profile = { Gems = 0, Units = {}, Equipped = {}, UnitLevel = {}, UnitXP = {} }
+
+local function unitLevelOf(name)
+	return (profile.UnitLevel and profile.UnitLevel[name]) or 1
+end
 
 ----------------------------------------------------------------
 -- UI 小工具
@@ -171,6 +175,7 @@ local function refreshHotbar()
 		if name then
 			local def = Config.Units[name]
 			local s = stroke(slot, rarityColor(name), selectedUnit == name and 5 or 3)
+			label(slot, { Size = UDim2.new(0, 70, 0, 18), Position = UDim2.new(1, -76, 0, 5), Text = "Lv." .. unitLevelOf(name), TextColor3 = Color3.fromRGB(255, 225, 90), TextXAlignment = Enum.TextXAlignment.Right })
 			label(slot, { Size = UDim2.new(1, -10, 0, 40), Position = UDim2.new(0, 5, 0, 22), Text = def.DisplayName, TextColor3 = rarityColor(name) })
 			local affordable = myYen() >= def.Cost
 			label(slot, {
@@ -310,7 +315,7 @@ local invScroll = new("ScrollingFrame", {
 }, teamWin)
 corner(invScroll, 10)
 new("UIGridLayout", {
-	CellSize = UDim2.new(0, 186, 0, 150), CellPadding = UDim2.new(0, 8, 0, 8),
+	CellSize = UDim2.new(0, 186, 0, 180), CellPadding = UDim2.new(0, 8, 0, 8),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, invScroll)
 new("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8) }, invScroll)
@@ -340,14 +345,36 @@ local function refreshInventory()
 		stroke(card, rar.Color, equipped and 4 or 2)
 		label(card, { Size = UDim2.new(1, -10, 0, 20), Position = UDim2.new(0, 5, 0, 4), Text = rar.DisplayName .. "  x" .. profile.Units[name], TextColor3 = rar.Color, ZIndex = 13 })
 		label(card, { Size = UDim2.new(1, -10, 0, 28), Position = UDim2.new(0, 5, 0, 26), Text = def.DisplayName, ZIndex = 13 })
+		local lvl = unitLevelOf(name)
+		local s = Config.GetStats(name, 1, lvl)
 		local info
 		if def.Attack == "Farm" then
-			info = ("每波收入 ¥%d\n價格 ¥%d  上限 %d"):format(def.Income, def.Cost, def.Limit)
+			info = ("每波收入 ¥%d\n價格 ¥%d  上限 %d"):format(s.Income, def.Cost, def.Limit)
 		else
 			info = ("%s 傷害 %d  射程 %d\n價格 ¥%d  上限 %d"):format(
-				def.Attack == "Splash" and "範圍" or "單體", def.Damage, def.Range, def.Cost, def.Limit)
+				def.Attack == "Splash" and "範圍" or "單體", s.Damage, def.Range, def.Cost, def.Limit)
 		end
 		label(card, { Size = UDim2.new(1, -10, 0, 40), Position = UDim2.new(0, 5, 0, 56), Text = info, TextColor3 = Color3.fromRGB(200, 200, 220), ZIndex = 13 })
+
+		-- 永久等級 + 經驗條
+		local maxed = lvl >= Config.MaxUnitLevel
+		local xp = (profile.UnitXP and profile.UnitXP[name]) or 0
+		local need = Config.XPToNext(lvl)
+		label(card, {
+			Size = UDim2.new(1, -10, 0, 16), Position = UDim2.new(0, 5, 0, 100),
+			Text = maxed and ("Lv.%d（MAX）"):format(lvl) or ("Lv.%d   XP %d/%d"):format(lvl, xp, need),
+			TextColor3 = Color3.fromRGB(255, 225, 90), ZIndex = 13,
+		})
+		local barBg = new("Frame", {
+			Size = UDim2.new(1, -20, 0, 8), Position = UDim2.new(0, 10, 0, 120),
+			BackgroundColor3 = Color3.fromRGB(20, 18, 35), BorderSizePixel = 0, ZIndex = 13,
+		}, card)
+		corner(barBg, 4)
+		local barFill = new("Frame", {
+			Size = UDim2.fromScale(maxed and 1 or math.clamp(xp / need, 0, 1), 1),
+			BackgroundColor3 = Color3.fromRGB(255, 200, 60), BorderSizePixel = 0, ZIndex = 14,
+		}, barBg)
+		corner(barFill, 4)
 		local b = button(card, {
 			Size = UDim2.new(1, -20, 0, 36), Position = UDim2.new(0, 10, 1, -44),
 			BackgroundColor3 = equipped and Color3.fromRGB(200, 70, 70) or Color3.fromRGB(70, 180, 90),
@@ -513,12 +540,15 @@ local function refreshPanel()
 	local name = openModel:GetAttribute("UnitName")
 	local level = openModel:GetAttribute("Level")
 	local def = Config.Units[name]
-	local s = Config.GetStats(name, level)
 	local maxLevel = Config.MaxLevel(name)
 	panelStroke.Color = rarityColor(name)
 	panelTitle.Text = def.DisplayName
 	panelTitle.TextColor3 = rarityColor(name)
-	panelLevel.Text = ("等級 %s / %d"):format(level >= maxLevel and "MAX" or tostring(level), maxLevel)
+	local unitLevel = openModel:GetAttribute("UnitLevel") or 1
+	local s = Config.GetStats(name, level, unitLevel)
+	panelLevel.Text = ("Lv.%d（+%d%%）  強化 %s/%d"):format(
+		unitLevel, math.floor((Config.LevelMultiplier(unitLevel) - 1) * 100 + 0.5),
+		level >= maxLevel and "MAX" or tostring(level), maxLevel)
 	if def.Attack == "Farm" then
 		panelStats.Text = ("每波收入 ¥%d"):format(s.Income)
 	else

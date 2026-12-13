@@ -21,6 +21,12 @@ TDConfig.GemsPerWave = 10          -- 每清一波給的寶石
 TDConfig.WinGems = 150             -- 通關額外寶石
 TDConfig.SellRatio = 0.5
 
+-- 角色永久等級（經驗值，會存檔）
+TDConfig.MaxUnitLevel = 50
+TDConfig.XPPerWave = 20        -- 每清一波，場上的角色各得多少 XP
+TDConfig.WinXP = 150           -- 通關時，隊伍裡的角色各得多少 XP
+TDConfig.BonusPerLevel = 0.02  -- 每升一級，傷害 / 收入 +2%
+
 TDConfig.MapSize = 200
 TDConfig.PathWidth = 8
 TDConfig.MinUnitSpacing = 4
@@ -174,17 +180,29 @@ function TDConfig.MaxLevel(name)
 	return #TDConfig.Units[name].Upgrades + 1
 end
 
-function TDConfig.GetStats(name, level)
+-- 升到下一級需要的經驗值
+function TDConfig.XPToNext(unitLevel)
+	return 100 + 40 * (unitLevel - 1)
+end
+
+-- 永久等級帶來的倍率（Lv.1 = 1.0）
+function TDConfig.LevelMultiplier(unitLevel)
+	return 1 + TDConfig.BonusPerLevel * ((unitLevel or 1) - 1)
+end
+
+-- level = 單場強化等級；unitLevel = 永久等級（經驗值）
+function TDConfig.GetStats(name, level, unitLevel)
 	local d = TDConfig.Units[name]
 	local m = level - 1
+	local mult = TDConfig.LevelMultiplier(unitLevel)
 	return {
-		Damage = math.floor(d.Damage * (1.4 ^ m) + 0.5),
+		Damage = math.floor(d.Damage * (1.4 ^ m) * mult + 0.5),
 		Range = d.Range * (1 + 0.08 * m),
 		Cooldown = d.Cooldown * (0.92 ^ m),
 		Splash = d.Splash,
 		Slow = d.Slow,
 		SlowTime = d.SlowTime and (d.SlowTime + 0.4 * m),
-		Income = d.Income and math.floor(d.Income * (1.5 ^ m)),
+		Income = d.Income and math.floor(d.Income * (1.5 ^ m) * mult),
 	}
 end
 

@@ -81,6 +81,8 @@ local function defaultProfile()
 		Gems = Config.StartingGems,
 		Units = { [Config.StarterUnit] = 1 },
 		Equipped = { Config.StarterUnit },
+		UnitLevel = { [Config.StarterUnit] = 1 },
+		UnitXP = { [Config.StarterUnit] = 0 },
 	}
 end
 
@@ -94,6 +96,19 @@ local function sanitize(data)
 		if not Config.Units[name] then
 			data.Units[name] = nil
 		end
+	end
+	-- 永久等級 / 經驗值（舊存檔沒有這兩個欄位，這裡補上）
+	data.UnitLevel = type(data.UnitLevel) == "table" and data.UnitLevel or {}
+	data.UnitXP = type(data.UnitXP) == "table" and data.UnitXP or {}
+	for name in pairs(data.UnitLevel) do
+		if not data.Units[name] then data.UnitLevel[name] = nil end
+	end
+	for name in pairs(data.UnitXP) do
+		if not data.Units[name] then data.UnitXP[name] = nil end
+	end
+	for name in pairs(data.Units) do
+		data.UnitLevel[name] = math.clamp(math.floor(tonumber(data.UnitLevel[name]) or 1), 1, Config.MaxUnitLevel)
+		data.UnitXP[name] = math.max(0, math.floor(tonumber(data.UnitXP[name]) or 0))
 	end
 	local equipped = {}
 	for _, name in ipairs(type(data.Equipped) == "table" and data.Equipped or {}) do
@@ -148,6 +163,33 @@ local function giveGems(player, amount)
 		data.Gems += amount
 		pushProfile(player)
 	end
+end
+
+local function getUnitLevel(player, name)
+	local data = profiles[player]
+	return data and data.UnitLevel[name] or 1
+end
+
+-- 給角色經驗值，會自動升級。回傳是否有升級（不會自己 push，呼叫的人負責）
+local function addUnitXP(player, name, amount)
+	local data = profiles[player]
+	if not data or not data.Units[name] then return false end
+	local level = data.UnitLevel[name] or 1
+	if level >= Config.MaxUnitLevel then return false end
+	local xp = (data.UnitXP[name] or 0) + amount
+	local leveled = false
+	while level < Config.MaxUnitLevel and xp >= Config.XPToNext(level) do
+		xp -= Config.XPToNext(level)
+		level += 1
+		leveled = true
+	end
+	if level >= Config.MaxUnitLevel then xp = 0 end
+	data.UnitLevel[name] = level
+	data.UnitXP[name] = xp
+	if leveled then
+		Notify:FireClient(player, ("⬆️ %s 升到 Lv.%d！"):format(Config.Units[name].DisplayName, level))
+	end
+	return leveled
 end
 
 ----------------------------------------------------------------
@@ -239,6 +281,8 @@ SummonFn.OnServerInvoke = function(player, count)
 	for _ = 1, count do
 		local name = rollUnit()
 		data.Units[name] = (data.Units[name] or 0) + 1
+		data.UnitLevel[name] = data.UnitLevel[name] or 1
+		data.UnitXP[name] = data.UnitXP[name] or 0
 		table.insert(results, name)
 		local rar = Config.Units[name].Rarity
 		if rar == "Legendary" or rar == "Mythic" then
@@ -585,6 +629,20 @@ end
 ----------------------------------------------------------------
 local SKIN = Color3.fromRGB(255, 220, 190)
 
+local function updateTag(model)
+	local name = model:GetAttribute("UnitName")
+	local level = model:GetAttribute("Level")
+	local max = Config.MaxLevel(name)
+	local head = model:FindFirstChild("Head")
+	local label = head and head:FindFirstChild("Tag") and head.Tag:FindFirstChild("Label")
+	if label then
+		label.Text = ("%s Lv.%d\n強化 %s"):format(
+			Config.Units[name].DisplayName,
+			model:GetAttribute("UnitLevel") or 1,
+			level >= max and "MAX" or (level .. "/" .. max))
+	end
+end
+
 local function buildUnitModel(name, pos, owner)
 	local def = Config.Units[name]
 	local rar = Config.Rarities[def.Rarity]
@@ -681,7 +739,6 @@ local function buildUnitModel(name, pos, owner)
 	label.TextStrokeTransparency = 0
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
-	label.Text = def.DisplayName .. "\nLv.1"
 	label.Parent = bb
 
 	model.WorldPivot = root
@@ -736,8 +793,11 @@ local function placeUnit(player, name, pos)
 
 	state.nextUnitId += 1
 	local id = state.nextUnitId
+	local unitLevel = getUnitLevel(player, name)
 	local model = buildUnitModel(name, pos, player)
 	model:SetAttribute("UnitId", id)
+	model:SetAttribute("UnitLevel", unitLevel)
+	updateTag(model)
 	state.units[id] = {
 		id = id,
 		name = name,
@@ -747,7 +807,8 @@ local function placeUnit(player, name, pos)
 		position = pos,
 		level = 1,
 		spent = def.Cost,
-		stats = Config.GetStats(name, 1),
+		unitLevel = unitLevel,
+		stats = Config.GetStats(name, 1, unitLevel),
 		lastAttack = 0,
 	}
 end
@@ -766,14 +827,10 @@ local function upgradeUnit(player, id)
 	yen.Value -= cost
 	u.level += 1
 	u.spent += cost
-	u.stats = Config.GetStats(u.name, u.level)
+	u.stats = Config.GetStats(u.name, u.level, u.unitLevel)
 	u.model:SetAttribute("Level", u.level)
 	u.model:SetAttribute("Spent", u.spent)
-	local label = u.model:FindFirstChild("Head") and u.model.Head.Tag.Label
-	if label then
-		local max = Config.MaxLevel(u.name)
-		label.Text = u.def.DisplayName .. "\nLv." .. (u.level >= max and "MAX" or u.level)
-	end
+	updateTag(u.model)
 	burstEffect(u.position + Vector3.new(0, 2.5, 0), 3, Config.Rarities[u.def.Rarity].Color)
 end
 
@@ -916,7 +973,18 @@ local function waveEndRewards(wave)
 			end
 		end
 	end
-	-- 寶石
+	-- 場上角色得到經驗值（同一種角色放幾隻都只算一次）
+	local onField = {}
+	for _, u in pairs(state.units) do
+		onField[u.owner] = onField[u.owner] or {}
+		onField[u.owner][u.name] = true
+	end
+	for owner, names in pairs(onField) do
+		for name in pairs(names) do
+			addUnitXP(owner, name, Config.XPPerWave)
+		end
+	end
+	-- 寶石（giveGems 會順便把新的等級 / 經驗推給玩家）
 	for _, p in ipairs(Players:GetPlayers()) do
 		giveGems(p, Config.GemsPerWave)
 	end
@@ -973,6 +1041,12 @@ while true do
 	if won then
 		setStatus(("🎉 勝利！所有玩家獲得 %d 寶石"):format(Config.WinGems))
 		for _, p in ipairs(Players:GetPlayers()) do
+			local data = profiles[p]
+			if data then
+				for _, name in ipairs(data.Equipped) do
+					addUnitXP(p, name, Config.WinXP)
+				end
+			end
 			giveGems(p, Config.WinGems)
 			saveProfile(p)
 		end
