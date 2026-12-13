@@ -561,6 +561,14 @@ local function weld(a, b)
 	w.Parent = b
 end
 
+-- 加上球形 Mesh：方塊變成橢圓球，看起來圓潤很多（ViewportFrame 也看得到）
+local function round(p)
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	return p
+end
+
 local function motor(root, name, p0, p1, jointWorld)
 	local m = Instance.new("Motor6D")
 	m.Name = name
@@ -618,18 +626,14 @@ function TDModels.BuildUnit(name, rootCF, opts)
 	})
 
 	------------------------------------------------------------
-	-- 下半身（依服裝）
+	-- 腿與靴子（圓潤）
 	------------------------------------------------------------
 	local legColor = main
 	if outfit == "Dress" then legColor = SKIN end
 	for _, x in ipairs({ -0.36, 0.36 }) do
-		weld(root, newPart(model, Vector3.new(0.56, 1.1, 0.56), at(x, 1.0, 0), legColor))
-		-- 靴子
-		weld(root, newPart(model, Vector3.new(0.64, 0.42, 0.82), at(x, 0.52, -0.08), darker(main, 0.45)))
-		weld(root, newPart(model, Vector3.new(0.66, 0.1, 0.84), at(x, 0.75, -0.08), accent))
-		if outfit == "Ninja" then
-			weld(root, newPart(model, Vector3.new(0.6, 0.15, 0.6), at(x, 1.15, 0), accent))
-		end
+		weld(root, round(newPart(model, Vector3.new(0.58, 1.2, 0.58), at(x, 1.05, 0), legColor)))
+		weld(root, round(newPart(model, Vector3.new(0.68, 0.5, 0.92), at(x, 0.5, -0.08), darker(main, 0.45))))
+		weld(root, round(newPart(model, Vector3.new(0.66, 0.14, 0.7), at(x, 0.74, -0.02), accent)))
 	end
 
 	------------------------------------------------------------
@@ -637,13 +641,14 @@ function TDModels.BuildUnit(name, rootCF, opts)
 	------------------------------------------------------------
 	local torso = newPart(model, Vector3.new(1.6, 1.4, 0.9), at(0, 2.2, 0), main, { Name = "Torso" })
 	motor(root, "Body", root, torso, at(0, 2.2, 0))
-	local function onTorso(size, x, y, z, color, props, rot)
+	local function onTorso(size, x, y, z, color, props, rot, isRound)
 		local p = newPart(model, size, at(x, y, z) * (rot or CFrame.new()), color, props)
+		if isRound then round(p) end
 		weld(torso, p)
 		return p
 	end
 	-- 脖子
-	onTorso(Vector3.new(0.6, 0.3, 0.6), 0, 2.95, 0, SKIN)
+	onTorso(Vector3.new(0.6, 0.4, 0.6), 0, 2.95, 0, SKIN, nil, nil, true)
 
 	if outfit == "Uniform" then
 		onTorso(Vector3.new(0.5, 1.2, 0.05), 0, 2.25, -0.46, SHIRT)
@@ -654,11 +659,11 @@ function TDModels.BuildUnit(name, rootCF, opts)
 		onTorso(Vector3.new(0.12, 1.2, 0.05), -0.15, 2.3, -0.46, SHIRT, nil, CFrame.Angles(0, 0, math.rad(-25)))
 		onTorso(Vector3.new(1.66, 0.4, 0.96), 0, 1.7, 0, accent)              -- 腰帶
 		onTorso(Vector3.new(0.6, 0.5, 0.3), 0, 1.75, 0.6, accent)             -- 背後的結
-		onTorso(Vector3.new(1.9, 0.9, 1.15), 0, 1.15, 0, darker(main, 0.75))  -- 褲裙
+		onTorso(Vector3.new(2.0, 1.0, 1.3), 0, 1.2, 0, darker(main, 0.75), nil, nil, true) -- 褲裙
 	elseif outfit == "Robe" then
 		onTorso(Vector3.new(1.66, 0.3, 0.96), 0, 1.65, 0, accent)
-		onTorso(Vector3.new(2.0, 1.4, 1.3), 0, 0.95, 0, main)                 -- 長袍下擺
-		onTorso(Vector3.new(2.02, 0.15, 1.32), 0, 0.3, 0, accent)
+		onTorso(Vector3.new(2.1, 1.6, 1.45), 0, 1.0, 0, main, nil, nil, true) -- 長袍下擺
+		onTorso(Vector3.new(1.7, 0.15, 1.2), 0, 0.35, 0, accent, nil, nil, true)
 		onTorso(Vector3.new(0.15, 1.3, 0.05), 0, 2.2, -0.47, accent)
 	elseif outfit == "Armor" then
 		onTorso(Vector3.new(1.7, 1.0, 1.0), 0, 2.4, 0, accent, { Material = Enum.Material.Metal })
@@ -682,173 +687,202 @@ function TDModels.BuildUnit(name, rootCF, opts)
 	elseif outfit == "Dress" then
 		onTorso(Vector3.new(1.62, 0.2, 0.92), 0, 2.85, 0, accent)
 		onTorso(Vector3.new(0.35, 0.35, 0.05), 0, 2.55, -0.47, accent)
-		onTorso(Vector3.new(2.1, 0.75, 1.35), 0, 1.25, 0, main)                -- 蓬裙
-		onTorso(Vector3.new(2.15, 0.15, 1.4), 0, 0.92, 0, accent)
+		onTorso(Vector3.new(2.3, 0.95, 1.6), 0, 1.3, 0, main, nil, nil, true) -- 蓬裙
+		onTorso(Vector3.new(2.1, 0.16, 1.45), 0, 1.02, 0, accent, nil, nil, true)
 	end
 
 	------------------------------------------------------------
-	-- 手臂
+	-- 手臂（圓潤的手臂與手掌）
 	------------------------------------------------------------
 	local arms = {}
 	local wideSleeve = outfit == "Kimono" or outfit == "Robe"
 	for _, side in ipairs({ -1, 1 }) do
+		onTorso(Vector3.new(0.7, 0.62, 0.7), side * 0.82, 2.72, 0, main, nil, nil, true) -- 圓肩
 		local arm = newPart(model, Vector3.new(0.5, 1.3, 0.5), at(side * 1.05, 2.2, 0), main, {
 			Name = side == 1 and "RightArm" or "LeftArm",
 		})
-		local hand = newPart(model, Vector3.new(0.5, 0.4, 0.5), at(side * 1.05, 1.42, 0), SKIN)
+		round(arm)
+		local hand = round(newPart(model, Vector3.new(0.48, 0.48, 0.48), at(side * 1.05, 1.42, 0), SKIN))
 		weld(arm, hand)
 		if wideSleeve then
-			weld(arm, newPart(model, Vector3.new(0.75, 0.6, 0.85), at(side * 1.08, 1.85, 0), main))
-			weld(arm, newPart(model, Vector3.new(0.77, 0.12, 0.87), at(side * 1.08, 1.6, 0), accent))
+			weld(arm, round(newPart(model, Vector3.new(0.85, 0.75, 0.92), at(side * 1.08, 1.85, 0), main)))
+			weld(arm, round(newPart(model, Vector3.new(0.82, 0.16, 0.88), at(side * 1.08, 1.56, 0), accent)))
 		elseif outfit == "Armor" then
-			weld(arm, newPart(model, Vector3.new(0.58, 0.5, 0.58), at(side * 1.05, 1.75, 0), accent, { Material = Enum.Material.Metal }))
-		elseif outfit == "Ninja" then
-			weld(arm, newPart(model, Vector3.new(0.54, 0.15, 0.54), at(side * 1.05, 1.75, 0), accent))
+			weld(arm, round(newPart(model, Vector3.new(0.62, 0.55, 0.62), at(side * 1.05, 1.75, 0), accent, { Material = Enum.Material.Metal })))
 		else
-			weld(arm, newPart(model, Vector3.new(0.54, 0.12, 0.54), at(side * 1.05, 1.68, 0), SHIRT))
+			weld(arm, round(newPart(model, Vector3.new(0.56, 0.16, 0.56), at(side * 1.05, 1.68, 0), outfit == "Ninja" and accent or SHIRT)))
 		end
 		motor(root, side == 1 and "RShoulder" or "LShoulder", torso, arm, at(side * 1.05, 2.75, 0))
 		arms[side] = arm
 	end
 
 	------------------------------------------------------------
-	-- 頭
+	-- 頭（大大的圓頭，動漫比例）
 	------------------------------------------------------------
-	local headCF = at(0, 3.95, 0)
-	local head = newPart(model, Vector3.new(2.0, 1.85, 1.85), headCF, SKIN, { Name = "Head" })
+	local HA, HB, HC = 1.15, 1.075, 1.075 -- 頭的半徑（左右 / 上下 / 前後）
+	local headCF = at(0, 4.05, 0)
+	local head = round(newPart(model, Vector3.new(HA * 2, HB * 2, HC * 2), headCF, SKIN, { Name = "Head" }))
 	motor(root, "Neck", torso, head, at(0, 3.0, 0))
-	local function onHead(size, x, y, z, color, props, rot)
+	local function onHead(size, x, y, z, color, props, rot, isRound)
 		local p = newPart(model, size, headCF * CFrame.new(x, y, z) * (rot or CFrame.new()), color, props)
+		if isRound ~= false then round(p) end
+		weld(head, p)
+		return p
+	end
+	-- 貼在臉上的薄片（沿著頭的曲面擺放，像畫上去的一樣）
+	local function onFace(size, x, y, lift, color, props, roll, brick)
+		local k = 1 - (x / HA) ^ 2 - (y / HB) ^ 2
+		local z = -HC * math.sqrt(math.max(k, 0.02))
+		local n = Vector3.new(x / HA ^ 2, y / HB ^ 2, z / HC ^ 2).Unit
+		local pos = Vector3.new(x, y, z) + n * (lift or 0)
+		local cf = headCF * CFrame.lookAt(pos, pos - n) * CFrame.Angles(0, 0, math.rad(roll or 0))
+		local p = newPart(model, size, cf, color, props)
+		if not brick then round(p) end
 		weld(head, p)
 		return p
 	end
 
-	-- 大眼睛（外框 / 虹膜 / 瞳孔 / 兩個高光）+ 眉毛
+	-- 動漫大眼睛：眼眶 / 虹膜（上深下淺）/ 瞳孔 / 兩個高光 / 上睫毛
 	local eyeC = look.Eye or Color3.fromRGB(60, 60, 80)
-	for _, x in ipairs({ -0.43, 0.43 }) do
-		onHead(Vector3.new(0.48, 0.68, 0.08), x, -0.08, -0.92, DARK)
-		onHead(Vector3.new(0.36, 0.5, 0.06), x, -0.13, -0.95, eyeC)
-		onHead(Vector3.new(0.36, 0.2, 0.05), x, -0.28, -0.965, eyeC:Lerp(Color3.new(1, 1, 1), 0.35), { Transparency = 0.2 })
-		onHead(Vector3.new(0.16, 0.24, 0.04), x, -0.1, -0.98, DARK)
-		onHead(Vector3.new(0.15, 0.15, 0.03), x + 0.08, 0.06, -0.995, Color3.new(1, 1, 1), { Material = Enum.Material.Neon })
-		onHead(Vector3.new(0.07, 0.07, 0.03), x - 0.09, -0.27, -0.995, Color3.new(1, 1, 1), { Material = Enum.Material.Neon })
-		onHead(Vector3.new(0.4, 0.07, 0.05), x, 0.38, -0.93, darker(hairC, 0.6), nil, CFrame.Angles(0, 0, math.rad(x > 0 and -8 or 8)))
+	local white = Color3.new(1, 1, 1)
+	for _, side in ipairs({ -1, 1 }) do
+		local ex, ey = side * 0.46, -0.15
+		onFace(Vector3.new(0.6, 0.76, 0.05), ex, ey, 0, DARK)
+		onFace(Vector3.new(0.5, 0.66, 0.05), ex, ey - 0.01, 0.012, eyeC)
+		onFace(Vector3.new(0.48, 0.28, 0.05), ex, ey + 0.16, 0.02, darker(eyeC, 0.55))
+		onFace(Vector3.new(0.38, 0.26, 0.05), ex, ey - 0.2, 0.02, eyeC:Lerp(white, 0.45))
+		onFace(Vector3.new(0.18, 0.3, 0.05), ex, ey - 0.02, 0.028, DARK)
+		onFace(Vector3.new(0.17, 0.2, 0.04), ex + 0.1, ey + 0.1, 0.036, white, { Material = Enum.Material.Neon })
+		onFace(Vector3.new(0.08, 0.08, 0.04), ex - 0.11, ey - 0.2, 0.036, white, { Material = Enum.Material.Neon })
+		-- 上睫毛（外眼角往外翹）
+		onFace(Vector3.new(0.68, 0.13, 0.06), ex, ey + 0.31, 0.03, DARK, nil, -side * 5)
+		onFace(Vector3.new(0.24, 0.1, 0.06), ex + side * 0.32, ey + 0.25, 0.03, DARK, nil, -side * 32)
 		if look.Blush then
-			onHead(Vector3.new(0.36, 0.13, 0.04), x * 1.42, -0.5, -0.93, Color3.fromRGB(255, 150, 165), { Transparency = 0.2 })
+			onFace(Vector3.new(0.36, 0.15, 0.04), side * 0.75, -0.48, 0.012, Color3.fromRGB(255, 150, 165), { Transparency = 0.25 })
 		end
+		onHead(Vector3.new(0.22, 0.44, 0.34), side * 1.12, -0.12, 0.02, SKIN) -- 耳朵
 	end
-	onHead(Vector3.new(0.28, 0.07, 0.04), 0, -0.58, -0.93, Color3.fromRGB(150, 60, 60)) -- 嘴
-	for _, x in ipairs({ -1, 1 }) do
-		onHead(Vector3.new(0.15, 0.45, 0.35), x * 1.04, -0.1, 0, SKIN) -- 耳朵
-	end
+	-- 小小的嘴（微笑）
+	onFace(Vector3.new(0.2, 0.09, 0.04), 0, -0.6, 0.01, Color3.fromRGB(170, 70, 80))
 
-	-- 頭髮基本形狀
-	onHead(Vector3.new(2.2, 0.7, 2.05), 0, 0.95, 0.05, hairC)
-	onHead(Vector3.new(2.2, 1.6, 0.5), 0, 0.15, 0.88, hairC)
-	for i, x in ipairs({ -0.7, -0.25, 0.25, 0.7 }) do
-		onHead(Vector3.new(0.55, 0.6 + (i % 2) * 0.15, 0.25), x, 0.55 - (i % 2) * 0.08, -0.94, hairC, nil, CFrame.Angles(0, 0, math.rad(-x * 18)))
+	------------------------------------------------------------
+	-- 頭髮（髮帽 + 瀏海 + 鬢角 + 髮型）
+	------------------------------------------------------------
+	local hairDark = darker(hairC, 0.85)
+	onHead(Vector3.new(2.5, 2.05, 2.45), 0, 0.45, 0.2, hairC)                    -- 髮帽
+	onHead(Vector3.new(2.3, 1.9, 1.2), 0, -0.25, 0.6, hairDark)                   -- 後腦
+	for i, x in ipairs({ -0.74, -0.37, 0, 0.37, 0.74 }) do                       -- 瀏海
+		local len = (i % 2 == 0) and 0.95 or 0.8
+		onFace(Vector3.new(0.52, len, 0.32), x, 0.6 - (len - 0.8) / 2, 0.09, i % 2 == 0 and hairC or hairDark, nil, x * 22)
 	end
-	for _, x in ipairs({ -1, 1 }) do
-		onHead(Vector3.new(0.28, 1.25, 1.05), x * 1.08, 0.15, -0.15, hairC)
-		onHead(Vector3.new(0.25, 0.6, 0.35), x * 1.02, -0.6, -0.55, hairC) -- 鬢角
+	for _, side in ipairs({ -1, 1 }) do                                           -- 鬢角
+		onHead(Vector3.new(0.36, 1.15, 0.48), side * 1.04, -0.25, -0.4, hairC, nil, CFrame.Angles(0, 0, math.rad(side * 8)))
 	end
 
 	local style = look.Hair or "Short"
 	if style == "Spiky" then
-		for _, a in ipairs({ -60, -35, -10, 15, 40, 60 }) do
-			onHead(Vector3.new(0.55, 1.2, 0.55), math.sin(math.rad(a)) * 0.95, 1.35, 0.25, hairC, nil,
-				CFrame.Angles(math.rad(-20), 0, math.rad(-a)))
+		for _, a in ipairs({ -70, -42, -14, 14, 42, 70 }) do
+			onHead(Vector3.new(0.5, 1.7, 0.5), math.sin(math.rad(a)) * 1.0, 1.2 - math.abs(a) / 200, 0.3, hairC, nil,
+				CFrame.Angles(math.rad(-25), 0, math.rad(-a * 1.1)))
 		end
-		onHead(Vector3.new(0.6, 1.1, 0.6), 0, 0.9, 1.1, hairC, nil, CFrame.Angles(math.rad(50), 0, 0))
+		for _, x in ipairs({ -0.5, 0, 0.5 }) do
+			onHead(Vector3.new(0.6, 1.3, 0.6), x, 0.2, 1.15, hairDark, nil, CFrame.Angles(math.rad(65), 0, math.rad(x * 50)))
+		end
 	elseif style == "Long" then
-		onHead(Vector3.new(2.2, 3.2, 0.5), 0, -0.7, 0.9, hairC)
-		for _, x in ipairs({ -1, 1 }) do
-			onHead(Vector3.new(0.32, 2.4, 0.9), x * 1.1, -0.5, 0.15, hairC)
+		onHead(Vector3.new(2.3, 3.6, 0.85), 0, -1.3, 0.8, hairC)
+		for _, side in ipairs({ -1, 1 }) do
+			onHead(Vector3.new(0.48, 2.6, 0.62), side * 1.08, -1.05, -0.15, hairC, nil, CFrame.Angles(0, 0, math.rad(side * 4)))
 		end
 	elseif style == "Twintail" then
-		for _, x in ipairs({ -1, 1 }) do
-			onHead(Vector3.new(0.5, 0.5, 0.5), x * 1.15, 0.75, 0.4, accent, { Shape = Enum.PartType.Ball })
-			onHead(Vector3.new(0.85, 1.6, 0.85), x * 1.55, -0.1, 0.5, hairC, nil, CFrame.Angles(0, 0, math.rad(x * 12)))
-			onHead(Vector3.new(0.7, 1.4, 0.7), x * 1.75, -1.3, 0.55, hairC, nil, CFrame.Angles(0, 0, math.rad(x * 5)))
+		for _, side in ipairs({ -1, 1 }) do
+			onHead(Vector3.new(0.5, 0.5, 0.5), side * 1.15, 0.8, 0.35, accent)
+			onHead(Vector3.new(0.95, 1.9, 0.95), side * 1.6, -0.2, 0.45, hairC, nil, CFrame.Angles(0, 0, math.rad(side * 14)))
+			onHead(Vector3.new(0.8, 1.7, 0.8), side * 1.8, -1.5, 0.5, hairDark, nil, CFrame.Angles(0, 0, math.rad(side * 4)))
 		end
 	elseif style == "Ponytail" then
-		onHead(Vector3.new(0.45, 0.45, 0.45), 0, 0.6, 1.1, accent, { Shape = Enum.PartType.Ball })
-		onHead(Vector3.new(0.75, 1.4, 0.75), 0, 0.1, 1.45, hairC, nil, CFrame.Angles(math.rad(25), 0, 0))
-		onHead(Vector3.new(0.6, 1.3, 0.6), 0, -0.9, 1.75, hairC, nil, CFrame.Angles(math.rad(10), 0, 0))
+		onHead(Vector3.new(0.5, 0.5, 0.5), 0, 0.55, 1.28, accent)
+		onHead(Vector3.new(0.85, 1.6, 0.85), 0, 0, 1.6, hairC, nil, CFrame.Angles(math.rad(25), 0, 0))
+		onHead(Vector3.new(0.7, 1.5, 0.7), 0, -1.1, 1.85, hairDark, nil, CFrame.Angles(math.rad(10), 0, 0))
 	elseif style == "Bun" then
-		onHead(Vector3.new(1.05, 1.05, 1.05), 0, 1.4, 0.55, hairC, { Shape = Enum.PartType.Ball })
-		onHead(Vector3.new(1.2, 0.15, 0.15), 0, 1.45, 0.55, accent)
+		onHead(Vector3.new(1.15, 1.15, 1.15), 0, 1.5, 0.6, hairC)
+		onHead(Vector3.new(1.25, 0.18, 0.4), 0, 1.5, 0.6, accent, nil, nil, false)
+	else -- Short：後面翹兩撮
+		for _, side in ipairs({ -1, 1 }) do
+			onHead(Vector3.new(0.5, 0.95, 0.45), side * 0.4, -0.75, 0.9, hairDark, nil, CFrame.Angles(math.rad(25), 0, math.rad(side * 20)))
+		end
 	end
-	onHead(Vector3.new(0.28, 0.85, 0.28), 0.3, 1.55, -0.2, hairC, nil, CFrame.Angles(0, 0, math.rad(-30))) -- 呆毛
+	onHead(Vector3.new(0.18, 0.95, 0.22), 0.25, 1.6, -0.15, hairC, nil, CFrame.Angles(0, 0, math.rad(-30))) -- 呆毛
+	onHead(Vector3.new(0.15, 0.5, 0.18), 0.55, 1.95, -0.15, hairC, nil, CFrame.Angles(0, 0, math.rad(-75)))
 
 	------------------------------------------------------------
 	-- 配件
 	------------------------------------------------------------
 	for _, acc in ipairs(look.Accessories or {}) do
 		if acc == "Headband" then
-			onHead(Vector3.new(2.25, 0.3, 2.1), 0, 0.5, 0, accent)
-			onHead(Vector3.new(0.7, 0.4, 0.05), 0, 0.5, -1.06, METAL, { Material = Enum.Material.Metal })
-			onHead(Vector3.new(0.25, 0.9, 0.1), 0.25, 0.1, 1.12, accent, nil, CFrame.Angles(0, 0, math.rad(15)))
-			onHead(Vector3.new(0.25, 0.9, 0.1), -0.25, 0.1, 1.12, accent, nil, CFrame.Angles(0, 0, math.rad(-15)))
+			onHead(Vector3.new(2.68, 0.38, 2.64), 0, 0.66, 0.2, accent)
+			onHead(Vector3.new(0.72, 0.38, 0.06), 0, 0.66, -1.12, METAL, { Material = Enum.Material.Metal }, nil, false)
+			onHead(Vector3.new(0.25, 0.9, 0.1), 0.25, 0.25, 1.48, accent, nil, CFrame.Angles(0, 0, math.rad(15)))
+			onHead(Vector3.new(0.25, 0.9, 0.1), -0.25, 0.25, 1.48, accent, nil, CFrame.Angles(0, 0, math.rad(-15)))
 		elseif acc == "WitchHat" then
-			onHead(Vector3.new(0.15, 3.5, 3.5), 0, 1.3, 0, accent, { Shape = Enum.PartType.Cylinder }, VERTICAL)
-			onHead(Vector3.new(2.0, 0.9, 2.0), 0, 1.8, 0, accent)
-			onHead(Vector3.new(2.02, 0.2, 2.02), 0, 1.45, 0, GOLD)
-			onHead(Vector3.new(1.35, 0.9, 1.35), 0, 2.6, 0.1, accent, nil, CFrame.Angles(math.rad(-8), 0, 0))
-			onHead(Vector3.new(0.7, 0.9, 0.7), 0, 3.35, 0.35, accent, nil, CFrame.Angles(math.rad(-20), 0, 0))
-			onHead(Vector3.new(0.35, 0.35, 0.35), 0, 3.85, 0.6, GOLD, { Shape = Enum.PartType.Ball, Material = Enum.Material.Neon })
+			onHead(Vector3.new(3.8, 0.18, 3.8), 0, 1.3, 0.15, accent)                                          -- 帽簷
+			onHead(Vector3.new(2.05, 1.2, 2.05), 0, 1.75, 0.15, accent)
+			onHead(Vector3.new(2.1, 0.3, 2.1), 0, 1.5, 0.15, GOLD)
+			onHead(Vector3.new(1.4, 1.3, 1.4), 0, 2.45, 0.28, accent, nil, CFrame.Angles(math.rad(-10), 0, 0))
+			onHead(Vector3.new(0.85, 1.2, 0.85), 0, 3.15, 0.52, accent, nil, CFrame.Angles(math.rad(-25), 0, 0))
+			onHead(Vector3.new(0.45, 0.9, 0.45), 0, 3.65, 0.85, accent, nil, CFrame.Angles(math.rad(-45), 0, 0))
+			onHead(Vector3.new(0.38, 0.38, 0.38), 0, 3.95, 1.15, GOLD, { Material = Enum.Material.Neon })
 		elseif acc == "Horns" then
-			for _, x in ipairs({ -1, 1 }) do
-				onHead(Vector3.new(0.32, 0.8, 0.32), x * 0.7, 1.4, -0.1, accent, { Material = Enum.Material.Neon },
-					CFrame.Angles(math.rad(-20), 0, math.rad(-x * 25)))
-				onHead(Vector3.new(0.24, 0.6, 0.24), x * 0.95, 1.9, 0.05, accent, { Material = Enum.Material.Neon },
-					CFrame.Angles(math.rad(-40), 0, math.rad(-x * 45)))
+			for _, side in ipairs({ -1, 1 }) do
+				onHead(Vector3.new(0.34, 0.85, 0.34), side * 0.72, 1.5, -0.05, accent, { Material = Enum.Material.Neon },
+					CFrame.Angles(math.rad(-20), 0, math.rad(-side * 25)))
+				onHead(Vector3.new(0.24, 0.65, 0.24), side * 0.98, 2.0, 0.1, accent, { Material = Enum.Material.Neon },
+					CFrame.Angles(math.rad(-40), 0, math.rad(-side * 45)))
 			end
 		elseif acc == "Crown" then
-			onHead(Vector3.new(1.45, 0.3, 1.45), 0, 1.4, 0, GOLD, { Material = Enum.Material.Neon })
+			onHead(Vector3.new(1.5, 0.3, 1.5), 0, 1.55, 0.1, GOLD, { Material = Enum.Material.Neon }, nil, false)
 			for i = 0, 4 do
 				local a = i * math.pi * 2 / 5
-				onHead(Vector3.new(0.25, 0.55, 0.25), math.cos(a) * 0.62, 1.7, math.sin(a) * 0.62, GOLD, { Material = Enum.Material.Neon })
+				onHead(Vector3.new(0.26, 0.6, 0.26), math.cos(a) * 0.64, 1.85, 0.1 + math.sin(a) * 0.64, GOLD, { Material = Enum.Material.Neon })
 			end
-			onHead(Vector3.new(0.3, 0.3, 0.3), 0, 1.45, -0.72, accent, { Shape = Enum.PartType.Ball, Material = Enum.Material.Neon })
+			onHead(Vector3.new(0.3, 0.3, 0.3), 0, 1.6, -0.66, accent, { Material = Enum.Material.Neon })
 		elseif acc == "Halo" then
-			onHead(Vector3.new(0.12, 1.9, 1.9), 0, 2.05, 0, accent,
-				{ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Transparency = 0.2 }, VERTICAL)
+			onHead(Vector3.new(0.12, 2.0, 2.0), 0, 2.25, 0.1, accent,
+				{ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Transparency = 0.2 }, VERTICAL, false)
 		elseif acc == "Mask" then
-			onHead(Vector3.new(2.02, 0.78, 0.1), 0, -0.5, -0.93, DARK)
+			onHead(Vector3.new(2.38, 1.0, 2.24), 0, -0.68, 0, DARK)
 		elseif acc == "FoxEars" then
-			for _, x in ipairs({ -1, 1 }) do
-				onHead(Vector3.new(0.55, 0.85, 0.25), x * 0.68, 1.4, 0, hairC, nil, CFrame.Angles(0, 0, math.rad(-x * 15)))
-				onHead(Vector3.new(0.3, 0.5, 0.1), x * 0.68, 1.35, -0.15, Color3.fromRGB(255, 170, 180), nil, CFrame.Angles(0, 0, math.rad(-x * 15)))
+			for _, side in ipairs({ -1, 1 }) do
+				onHead(Vector3.new(0.62, 1.0, 0.32), side * 0.74, 1.5, 0.1, hairC, nil, CFrame.Angles(0, 0, math.rad(-side * 15)))
+				onHead(Vector3.new(0.34, 0.6, 0.1), side * 0.74, 1.45, -0.06, Color3.fromRGB(255, 170, 180), nil, CFrame.Angles(0, 0, math.rad(-side * 15)))
 			end
 		elseif acc == "FoxTails" then
 			for i = -2, 2 do
-				local p = newPart(model, Vector3.new(0.6, 2.4, 0.6), at(i * 0.35, 1.9, 0.9) * CFrame.Angles(math.rad(-40), 0, math.rad(i * 22)) * CFrame.new(0, 1, 0), hairC)
+				local p = round(newPart(model, Vector3.new(0.75, 2.5, 0.75), at(i * 0.35, 1.9, 0.9) * CFrame.Angles(math.rad(-40), 0, math.rad(i * 22)) * CFrame.new(0, 1, 0), hairC))
 				weld(torso, p)
-				local tip = newPart(model, Vector3.new(0.62, 0.5, 0.62), p.CFrame * CFrame.new(0, 1.1, 0), Color3.new(1, 1, 1))
-				weld(torso, tip)
+				weld(torso, round(newPart(model, Vector3.new(0.7, 0.7, 0.7), p.CFrame * CFrame.new(0, 1.05, 0), Color3.new(1, 1, 1))))
 			end
 		elseif acc == "MerchantHat" then
-			onHead(Vector3.new(0.2, 2.9, 2.9), 0, 1.35, 0, accent, { Shape = Enum.PartType.Cylinder }, VERTICAL)
-			onHead(Vector3.new(1.45, 0.65, 1.45), 0, 1.65, 0, accent)
-			onHead(Vector3.new(1.47, 0.15, 1.47), 0, 1.45, 0, GOLD)
+			onHead(Vector3.new(3.1, 0.2, 3.1), 0, 1.4, 0.15, accent)
+			onHead(Vector3.new(1.55, 0.7, 1.55), 0, 1.75, 0.15, accent)
+			onHead(Vector3.new(1.6, 0.16, 1.6), 0, 1.55, 0.15, GOLD)
 		elseif acc == "CaptainHat" then
-			onHead(Vector3.new(2.6, 0.25, 2.0), 0, 1.3, 0, DARK)
-			onHead(Vector3.new(2.0, 0.8, 1.6), 0, 1.75, 0, DARK)
-			onHead(Vector3.new(2.62, 0.1, 2.02), 0, 1.42, 0, accent)
-			onHead(Vector3.new(0.5, 0.5, 0.05), 0, 1.75, -0.82, accent, { Material = Enum.Material.Neon })
+			onHead(Vector3.new(2.8, 0.3, 2.3), 0, 1.4, 0.15, DARK)
+			onHead(Vector3.new(2.1, 0.85, 1.75), 0, 1.85, 0.15, DARK, nil, nil, false)
+			onHead(Vector3.new(2.12, 0.12, 1.77), 0, 1.5, 0.15, accent, nil, nil, false)
+			onHead(Vector3.new(0.5, 0.5, 0.06), 0, 1.85, -0.74, accent, { Material = Enum.Material.Neon })
 		elseif acc == "Goggles" then
-			onHead(Vector3.new(2.25, 0.22, 2.1), 0, 0.6, 0, DARK)
+			onHead(Vector3.new(2.56, 0.24, 2.52), 0, 0.85, 0.2, DARK)
 			for _, x in ipairs({ -0.45, 0.45 }) do
-				onHead(Vector3.new(0.12, 0.6, 0.6), x, 0.75, -0.95, accent, { Shape = Enum.PartType.Cylinder }, CFrame.Angles(0, math.rad(90), 0))
-				onHead(Vector3.new(0.13, 0.45, 0.45), x, 0.75, -0.97, Color3.fromRGB(140, 220, 255), { Shape = Enum.PartType.Cylinder, Material = Enum.Material.Glass, Transparency = 0.3 }, CFrame.Angles(0, math.rad(90), 0))
+				local lens = CFrame.Angles(math.rad(-30), math.rad(90), 0)
+				onHead(Vector3.new(0.14, 0.62, 0.62), x, 1.0, -0.86, accent, { Shape = Enum.PartType.Cylinder }, lens, false)
+				onHead(Vector3.new(0.15, 0.46, 0.46), x, 1.0, -0.88, Color3.fromRGB(140, 220, 255), { Shape = Enum.PartType.Cylinder, Material = Enum.Material.Glass, Transparency = 0.3 }, lens, false)
 			end
 		elseif acc == "Cape" then
 			onTorso(Vector3.new(2.0, 2.6, 0.15), 0, 1.85, 0.6, accent)
 			onTorso(Vector3.new(2.0, 0.3, 0.6), 0, 2.95, 0.35, accent)
 			onTorso(Vector3.new(2.02, 0.12, 0.16), 0, 0.6, 0.6, GOLD)
 		elseif acc == "Scarf" then
-			onTorso(Vector3.new(1.8, 0.45, 1.1), 0, 2.88, 0, accent)
+			onTorso(Vector3.new(1.7, 0.42, 1.05), 0, 2.88, 0, accent, nil, nil, true)
 			onTorso(Vector3.new(0.4, 1.3, 0.12), 0.4, 2.3, 0.62, accent, nil, CFrame.Angles(math.rad(10), 0, math.rad(10)))
 		end
 	end
@@ -909,8 +943,8 @@ function TDModels.BuildUnit(name, rootCF, opts)
 		onArm(R, Vector3.new(0.55, 0.55, 0.1), 1.2, 1.6, -2.2, glow, { Material = Enum.Material.Neon })
 	elseif w == "Fists" then
 		for side, arm in pairs(arms) do
-			onArm(arm, Vector3.new(0.78, 0.68, 0.78), side * 1.05, 1.38, 0, accent)
-			onArm(arm, Vector3.new(0.8, 0.15, 0.8), side * 1.05, 1.62, 0, METAL, { Material = Enum.Material.Metal })
+			round(onArm(arm, Vector3.new(0.8, 0.75, 0.8), side * 1.05, 1.4, 0, accent))
+			round(onArm(arm, Vector3.new(0.72, 0.18, 0.72), side * 1.05, 1.7, 0, METAL, { Material = Enum.Material.Metal }))
 		end
 	end
 
@@ -919,15 +953,18 @@ function TDModels.BuildUnit(name, rootCF, opts)
 	------------------------------------------------------------
 	if not opts.Ghost and not opts.NoFx then
 		if Config.HighRarity[def.Rarity] then
-			local light = Instance.new("PointLight")
-			light.Color = rar.Color
-			light.Range = 12
-			light.Brightness = 2
-			light.Parent = platform
+			if def.Rarity ~= "Legendary" then
+				local light = Instance.new("PointLight")
+				light.Color = rar.Color
+				light.Range = 8
+				light.Brightness = 1.5
+				light.Shadows = false
+				light.Parent = platform
+			end
 			local sparkle = Instance.new("ParticleEmitter")
 			sparkle.Color = ColorSequence.new(rar.Color)
 			sparkle.LightEmission = 1
-			sparkle.Rate = def.Rarity == "Legendary" and 4 or 14
+			sparkle.Rate = def.Rarity == "Legendary" and 2 or 6
 			sparkle.Lifetime = NumberRange.new(1, 1.6)
 			sparkle.Speed = NumberRange.new(1.5, 3.5)
 			sparkle.Size = NumberSequence.new(0.35, 0)
@@ -956,13 +993,19 @@ end
 -- 給 ViewportFrame 用的頭像：回傳 model 與建議的鏡頭位置
 function TDModels.Portrait(viewport, name, mode)
 	local model = TDModels.BuildUnit(name, CFrame.new(), { Static = true, NoFx = true })
+	if mode ~= "Full" then
+		-- 頭像只看得到胸口以上，下面的零件直接刪掉（介面比較不卡）
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") and p.Name ~= "Root" and p.Position.Y + p.Size.Magnitude / 2 < 2.3 then p:Destroy() end
+		end
+	end
 	model.Parent = viewport
 	local cam = Instance.new("Camera")
 	cam.FieldOfView = 35
 	if mode == "Full" then
-		cam.CFrame = CFrame.lookAt(Vector3.new(2.5, 3.6, -9.5), Vector3.new(0, 2.8, 0))
+		cam.CFrame = CFrame.lookAt(Vector3.new(2.5, 3.8, -10.5), Vector3.new(0, 2.9, 0))
 	else
-		cam.CFrame = CFrame.lookAt(Vector3.new(1.2, 4.3, -5.2), Vector3.new(0, 3.7, 0))
+		cam.CFrame = CFrame.lookAt(Vector3.new(1.3, 4.4, -6.2), Vector3.new(0, 3.8, 0))
 	end
 	cam.Parent = viewport
 	viewport.CurrentCamera = cam
@@ -1404,6 +1447,8 @@ local function part(parent, size, cf, color, material, props)
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.CanTouch = false
+	-- 效能：只有大型零件投射陰影，小裝飾不算陰影
+	p.CastShadow = size.Magnitude > 10
 	if props then
 		for k, v in pairs(props) do p[k] = v end
 	end
@@ -1488,7 +1533,8 @@ function TDBuilder.SetupLighting()
 	cc.Saturation = 0.15
 	cc.Contrast = 0.05
 	cc.TintColor = C(255, 246, 250)
-	ensure("SunRaysEffect").Intensity = 0.06
+	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect")
+	if rays then rays:Destroy() end
 end
 
 ----------------------------------------------------------------
@@ -1528,7 +1574,6 @@ local function house(parent, d, snowy)
 	part(m, Vector3.new(15.9, 0.6, 0.9), at(0, 12.1, 0), C(40, 40, 50), Enum.Material.Slate, small)
 	local lantern = part(m, Vector3.new(1.2, 1.5, 1.2), at(5.5, 6.6, -6.9), C(230, 50, 50), Enum.Material.Neon,
 		{ Shape = Enum.PartType.Ball, CastShadow = false, CanCollide = false })
-	light(lantern, C(255, 150, 100), 10)
 	m.Parent = parent
 end
 
@@ -1544,11 +1589,11 @@ local function sakura(parent, d, scale)
 	local main = part(m, Vector3.new(8, 7, 8) * s, base * CFrame.new(0, 8 * s, 0), C(255, 185, 210), Enum.Material.SmoothPlastic, leaf)
 	part(m, Vector3.new(5.5, 5, 5.5) * s, base * CFrame.new(3 * s, 7 * s, 1.5 * s), C(255, 165, 195), Enum.Material.SmoothPlastic, leaf)
 	part(m, Vector3.new(5.5, 5, 5.5) * s, base * CFrame.new(-2.5 * s, 7.3 * s, -1.8 * s), C(255, 200, 220), Enum.Material.SmoothPlastic, leaf)
-	particles(main, {
+	if scale >= 2 then particles(main, {
 		Color = ColorSequence.new(C(255, 185, 210)), Rate = 3 * s, Lifetime = NumberRange.new(5, 7),
 		Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.6, -1.2, 0),
 		Size = NumberSequence.new(0.25 * s), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
-	})
+	}) end
 	m.Parent = parent
 	return m
 end
@@ -1577,7 +1622,6 @@ local function lantern(parent, d)
 	local glow = part(m, Vector3.new(0.9, 0.9, 0.9), base * CFrame.new(0, 3.55, 0), C(255, 220, 130), Enum.Material.Neon, small)
 	part(m, Vector3.new(2, 0.4, 2), base * CFrame.new(0, 4.2, 0), STONE, Enum.Material.Slate, small)
 	part(m, Vector3.new(0.6, 0.5, 0.6), base * CFrame.new(0, 4.6, 0), STONE, Enum.Material.Slate, small)
-	light(glow, C(255, 200, 120), 9)
 	m.Parent = parent
 end
 
@@ -1610,7 +1654,6 @@ local function crystal(parent, d, color)
 	color = color or C(255, 120, 60)
 	for i = 0, 2 do
 		local c = part(parent, Vector3.new(1.2, 4 - i, 1.2), base * CFrame.new((i - 1) * 0.9, 2 - i * 0.3, 0) * CFrame.Angles(0, 0, math.rad((i - 1) * 20)), color, Enum.Material.Neon, { CastShadow = false })
-		if i == 1 then light(c, color, 12, 2) end
 	end
 end
 
@@ -1618,11 +1661,6 @@ local function lavaPool(parent, d)
 	local base = d.CF
 	part(parent, Vector3.new(9, 0.6, 9), base * CFrame.new(0, 0.1, 0), C(60, 50, 50), Enum.Material.Basalt, { Shape = Enum.PartType.Cylinder, CFrame = base * CFrame.new(0, 0.1, 0) * VERTICAL, Size = Vector3.new(0.6, 9, 9) })
 	local lava = part(parent, Vector3.new(0.4, 7, 7), base * CFrame.new(0, 0.3, 0) * VERTICAL, C(255, 100, 20), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder, CanCollide = false })
-	light(lava, C(255, 120, 40), 14, 2)
-	particles(lava, {
-		Color = ColorSequence.new(C(255, 160, 60)), LightEmission = 1, Rate = 4, Lifetime = NumberRange.new(1, 2),
-		Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.3, 0), EmissionDirection = Enum.NormalId.Right,
-	})
 end
 
 local function pillar(parent, d)
@@ -1630,7 +1668,6 @@ local function pillar(parent, d)
 	part(parent, Vector3.new(5, 1, 5), base * CFrame.new(0, 0.5, 0), C(70, 60, 60), Enum.Material.Basalt)
 	part(parent, Vector3.new(3.5, 14, 3.5), base * CFrame.new(0, 7.5, 0) * CFrame.Angles(0, 0, math.rad((d.Seed or 0) % 8)), C(90, 75, 70), Enum.Material.Basalt)
 	local cap = part(parent, Vector3.new(1.5, 1.5, 1.5), base * CFrame.new(0, 15.5, 0), C(255, 120, 40), Enum.Material.Neon, { Shape = Enum.PartType.Ball })
-	light(cap, C(255, 120, 40), 14, 2)
 end
 
 local DECOR = {
@@ -1733,7 +1770,6 @@ function TDBuilder.BuildArena(parent, world, origin)
 	for _, x in ipairs({ -17, 17 }) do
 		local f = part(folder, Vector3.new(1, 6, 1), CFrame.new(deck + Vector3.new(x, 3.5, 0)), C(200, 40, 40))
 		part(folder, Vector3.new(1.6, 1.6, 1.6), CFrame.new(deck + Vector3.new(x, 7, 0)), C(255, 200, 120), Enum.Material.Neon, { Shape = Enum.PartType.Ball })
-		light(f, C(255, 180, 100), 14)
 	end
 
 	-- 天氣
@@ -1741,18 +1777,18 @@ function TDBuilder.BuildArena(parent, world, origin)
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
 	if world.Theme == "Snow" then
 		particles(sky, {
-			Color = ColorSequence.new(Color3.new(1, 1, 1)), Rate = 60, Lifetime = NumberRange.new(8, 12),
+			Color = ColorSequence.new(Color3.new(1, 1, 1)), Rate = 25, Lifetime = NumberRange.new(8, 12),
 			Speed = NumberRange.new(4, 7), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.35),
 			SpreadAngle = Vector2.new(15, 15),
 		})
 	elseif world.Theme == "Lava" then
 		particles(sky, {
-			Color = ColorSequence.new(C(255, 140, 50)), LightEmission = 1, Rate = 25, Lifetime = NumberRange.new(6, 9),
+			Color = ColorSequence.new(C(255, 140, 50)), LightEmission = 1, Rate = 12, Lifetime = NumberRange.new(6, 9),
 			Speed = NumberRange.new(2, 4), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.25, 0),
 		})
 	else
 		particles(sky, {
-			Color = ColorSequence.new(C(255, 185, 210)), Rate = 20, Lifetime = NumberRange.new(10, 14),
+			Color = ColorSequence.new(C(255, 185, 210)), Rate = 10, Lifetime = NumberRange.new(10, 14),
 			Speed = NumberRange.new(3, 5), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.3),
 			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
 		})
@@ -1852,7 +1888,7 @@ function TDBuilder.BuildLobby(parent)
 			post.CanCollide = false
 		end
 		particles(pad, {
-			Color = ColorSequence.new(C(150, 200, 255)), LightEmission = 1, Rate = 10, Lifetime = NumberRange.new(1, 1.5),
+			Color = ColorSequence.new(C(150, 200, 255)), LightEmission = 1, Rate = 5, Lifetime = NumberRange.new(1, 1.5),
 			Speed = NumberRange.new(3, 5), Size = NumberSequence.new(0.3, 0), EmissionDirection = Enum.NormalId.Right,
 		})
 		local label = sign(pad, "空房間\n走進來開始冒險", C(220, 235, 255), UDim2.fromOffset(240, 70), Vector3.new(0, 9, 0))
@@ -1867,7 +1903,7 @@ function TDBuilder.BuildLobby(parent)
 	local cpad = part(lobby, Vector3.new(0.4, 10, 10), CFrame.new(cpos) * VERTICAL, C(255, 90, 90), Enum.Material.Neon,
 		{ Shape = Enum.PartType.Cylinder, Name = "ChallengePad", Transparency = 0.2 })
 	particles(cpad, {
-		Color = ColorSequence.new(C(255, 140, 120)), LightEmission = 1, Rate = 12, Lifetime = NumberRange.new(1, 1.5),
+		Color = ColorSequence.new(C(255, 140, 120)), LightEmission = 1, Rate = 6, Lifetime = NumberRange.new(1, 1.5),
 		Speed = NumberRange.new(3, 5), Size = NumberSequence.new(0.35, 0), EmissionDirection = Enum.NormalId.Right,
 	})
 	local clabel = sign(cpad, "🔥 每日挑戰", C(255, 200, 190), UDim2.fromOffset(300, 90), Vector3.new(0, 10, 0))
@@ -1939,7 +1975,6 @@ function TDBuilder.BuildEnemy(def, parent)
 			local a = i * math.pi * 2 / 5
 			add(Vector3.new(s * 0.12, s * 0.3, s * 0.12), CFrame.new(math.cos(a) * s * 0.3, s * 0.68, math.sin(a) * s * 0.3), C(255, 210, 60), { Material = Enum.Material.Neon })
 		end
-		light(body, def.Color, s * 3, 2)
 	end
 	body.Parent = parent
 	return body, extras
@@ -4164,8 +4199,13 @@ RunService.Stepped:Connect(function(t)
 		if not model.Parent or not u.body then
 			continue
 		end
-		-- 太遠的角色不播放動作，省效能
-		if (u.base.Position - camPos).Magnitude > 220 then
+		-- 太遠或不在畫面上的角色不播放動作，省效能
+		local pos = u.base.Position
+		if (pos - camPos).Magnitude > 150 then
+			continue
+		end
+		local _, onScreen = camera:WorldToViewportPoint(pos + Vector3.new(0, 3, 0))
+		if not onScreen and t - u.attackAt > ATTACK_TIME then
 			continue
 		end
 		local bob = math.sin(t * 2.2 + u.phase)
@@ -4417,7 +4457,7 @@ Fx.OnClientEvent:Connect(function(kind, ...)
 			u.attackAt = workspace.DistributedGameTime
 		end
 		local from = (u and u.root.Position or hitPos) + Vector3.new(0, 3, 0)
-		if (hitPos - camera.CFrame.Position).Magnitude > 250 then
+		if (hitPos - camera.CFrame.Position).Magnitude > 160 then
 			return -- 太遠就不畫特效
 		end
 		if effect == "Slash" then
@@ -5426,7 +5466,7 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, info)
 	tween(ov, 0.4, { BackgroundTransparency = 0 })
 	tween(text, 0.4, { TextTransparency = 0, TextStrokeTransparency = 0.3 })
 	local t0 = os.clock()
-	while os.clock() - t0 < 5 and not (player:GetAttribute("MatchId") and os.clock() - t0 > 2) do
+	while os.clock() - t0 < 4 and not (player:GetAttribute("MatchId") and os.clock() - t0 > 0.5) do
 		dots.Text = string.rep("🌸", math.floor((os.clock() - t0) * 3) % 4)
 		task.wait(0.1)
 	end
@@ -5453,22 +5493,19 @@ updateMode()
         <Properties>
           <string name="Name">TDIntro</string>
           <string name="Source"><![CDATA[-- TDIntro (LocalScript)  StarterPlayer > StarterPlayerScripts
--- 負責：開場動畫（鏡頭飛越大廳主城 + 標題 + 櫻花）以及第一次進遊戲的「初始角色三選一」
+-- 第一次進遊戲的「初始角色三選一」（沒有過場動畫，直接進遊戲）
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
 
 local player = Players.LocalPlayer
-local camera = workspace.CurrentCamera
 local Config = require(ReplicatedStorage:WaitForChild("TDConfig"))
 local TDModels = require(ReplicatedStorage:WaitForChild("TDModels"))
 local remotes = ReplicatedStorage:WaitForChild("TDRemotes")
 local GetProfileFn = remotes:WaitForChild("GetProfile")
 local ChooseStarterFn = remotes:WaitForChild("ChooseStarter")
-workspace:WaitForChild("Lobby")
 
 local playerGui = player:WaitForChild("PlayerGui")
 local FONT = Enum.Font.FredokaOne
@@ -5486,163 +5523,15 @@ local function tween(obj, time, goal, style, dir)
 	return t
 end
 
--- 開場時先把遊戲介面藏起來
-local hud = playerGui:WaitForChild("TDMain", 10)
-if hud then hud.Enabled = false end
-
-local gui = new("ScreenGui", { Name = "TDIntro", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100 }, playerGui)
-
-local black = new("Frame", {
-	Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 50,
-}, gui)
-
--- 電影黑邊
-local topBar = new("Frame", { Size = UDim2.fromScale(1, 0.11), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 10 }, gui)
-local bottomBar = new("Frame", { Size = UDim2.fromScale(1, 0.11), Position = UDim2.fromScale(0, 0.89), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 10 }, gui)
-
-local skipBtn = new("TextButton", {
-	Size = UDim2.new(0, 120, 0, 40), Position = UDim2.new(1, -140, 0.11, 12),
-	BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 0.4,
-	Text = "跳過 ▶▶", Font = FONT, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), ZIndex = 60,
-}, gui)
-new("UICorner", { CornerRadius = UDim.new(0, 8) }, skipBtn)
-
--- 標題
-local title = new("TextLabel", {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromScale(0.7, 0.18),
-	BackgroundTransparency = 1, Text = Config.GameTitle, Font = FONT, TextScaled = true,
-	TextColor3 = Color3.new(1, 1, 1), TextTransparency = 1, ZIndex = 20,
-}, gui)
-new("UIGradient", {
-	Color = ColorSequence.new(Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 140, 190)), Rotation = 90,
-}, title)
-local titleStroke = new("UIStroke", { Color = Color3.fromRGB(90, 20, 60), Thickness = 4, Transparency = 1 }, title)
-local titleScale = new("UIScale", { Scale = 1.6 }, title)
-local subtitle = new("TextLabel", {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.5, 0.06),
-	BackgroundTransparency = 1, Text = Config.GameSubtitle, Font = FONT, TextScaled = true,
-	TextColor3 = Color3.fromRGB(255, 220, 235), TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 20,
-}, gui)
-
-local startBtn = new("TextButton", {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.68), Size = UDim2.new(0, 300, 0, 70),
-	BackgroundColor3 = Color3.fromRGB(255, 100, 160), Text = "點擊開始", Font = FONT, TextScaled = true,
-	TextColor3 = Color3.new(1, 1, 1), Visible = false, ZIndex = 30,
-}, gui)
-new("UICorner", { CornerRadius = UDim.new(0, 14) }, startBtn)
-new("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, startBtn)
-
-----------------------------------------------------------------
--- 櫻花花瓣（畫面上飄落）
-----------------------------------------------------------------
-local petalsOn = true
-task.spawn(function()
-	while petalsOn do
-		local size = math.random(10, 18)
-		local petal = new("Frame", {
-			Size = UDim2.fromOffset(size, size * 0.7),
-			Position = UDim2.new(math.random(), 0, -0.05, 0),
-			BackgroundColor3 = Color3.fromRGB(255, math.random(170, 205), math.random(200, 225)),
-			BorderSizePixel = 0, Rotation = math.random(0, 360), ZIndex = 40,
-		}, gui)
-		new("UICorner", { CornerRadius = UDim.new(1, 0) }, petal)
-		local dur = math.random(40, 70) / 10
-		tween(petal, dur, {
-			Position = UDim2.new(petal.Position.X.Scale + math.random(5, 25) / 100, 0, 1.05, 0),
-			Rotation = petal.Rotation + math.random(180, 540),
-		}, Enum.EasingStyle.Linear)
-		Debris:AddItem(petal, dur)
-		task.wait(0.12)
-	end
-end)
-
-----------------------------------------------------------------
--- 鏡頭飛越
-----------------------------------------------------------------
-local function look(from, at) return CFrame.lookAt(from, at) end
-
--- 大櫻花樹 → 召喚神殿 → 冒險之門 → 每日挑戰
-local SHOTS = {
-	{ look(Vector3.new(-14, 4, 26), Vector3.new(0, 16, 0)), look(Vector3.new(16, 10, 24), Vector3.new(0, 20, 0)), 3.2 },
-	{ look(Vector3.new(-22, 6, -18), Vector3.new(0, 10, -50)), look(Vector3.new(14, 12, -22), Vector3.new(0, 12, -50)), 3.2 },
-	{ look(Vector3.new(30, 6, -36), Vector3.new(62, 4, -10)), look(Vector3.new(34, 8, 30), Vector3.new(62, 6, 6)), 3.2 },
-	{ look(Vector3.new(-30, 5, 22), Vector3.new(-62, 4, 0)), look(Vector3.new(-34, 12, -20), Vector3.new(-62, 6, 0)), 3 },
-}
-local FINAL = look(Vector3.new(0, 70, 105), Vector3.new(0, 4, 0))
-
-local skipped = false
-skipBtn.MouseButton1Click:Connect(function() skipped = true end)
-
-local function waitOrSkip(t)
-	local start = os.clock()
-	while os.clock() - start < t and not skipped do
-		RunService.RenderStepped:Wait()
-	end
-end
-
-camera.CameraType = Enum.CameraType.Scriptable
-
-local function fadeFromBlack(t) tween(black, t or 0.5, { BackgroundTransparency = 1 }) end
-local function fadeToBlack(t) tween(black, t or 0.25, { BackgroundTransparency = 0 }) waitOrSkip(t or 0.25) end
-
-task.wait(0.5)
-for _, shot in ipairs(SHOTS) do
-	if skipped then break end
-	camera.CFrame = shot[1]
-	fadeFromBlack(0.4)
-	local t = tween(camera, shot[3], { CFrame = shot[2] })
-	waitOrSkip(shot[3] - 0.25)
-	if skipped then t:Cancel() break end
-	fadeToBlack(0.25)
-end
-
--- 最後：俯瞰全鎮 + 標題
-skipBtn.Visible = false
-camera.CFrame = FINAL * CFrame.new(0, 0, 25)
-black.BackgroundTransparency = 0
-fadeFromBlack(0.6)
-local finalTween = tween(camera, 2.5, { CFrame = FINAL }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-task.wait(0.4)
-tween(title, 0.6, { TextTransparency = 0 })
-tween(titleStroke, 0.6, { Transparency = 0 })
-tween(titleScale, 0.7, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-task.wait(0.5)
-tween(subtitle, 0.6, { TextTransparency = 0, TextStrokeTransparency = 0.5 })
-task.wait(0.4)
-startBtn.Visible = true
-
--- 按鈕呼吸效果
-local pulse = new("UIScale", { Scale = 1 }, startBtn)
-local pulseTween = TweenService:Create(pulse, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.08 })
-pulseTween:Play()
-
--- 鏡頭慢慢繞著小鎮轉
-local orbiting = true
-task.spawn(function()
-	if finalTween.PlaybackState == Enum.PlaybackState.Playing then
-		finalTween.Completed:Wait()
-	end
-	local a = 0
-	while orbiting do
-		local dt = RunService.RenderStepped:Wait()
-		a += dt * 0.05
-		camera.CFrame = CFrame.Angles(0, a, 0) * FINAL
-	end
-end)
-
-startBtn.MouseButton1Click:Wait()
-pulseTween:Cancel()
-startBtn.Visible = false
-tween(title, 0.3, { TextTransparency = 1 })
-tween(titleStroke, 0.3, { Transparency = 1 })
-tween(subtitle, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
-
 ----------------------------------------------------------------
 -- 初始角色三選一（只有還沒選過的玩家才會看到）
 ----------------------------------------------------------------
 local profile = GetProfileFn:InvokeServer()
+local gui
 
 if profile and not profile.StarterChosen then
+	gui = new("ScreenGui", { Name = "TDStarter", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100 }, playerGui)
+	new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 1 }, gui)
 	local panel = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.new(0, 780, 0, 430),
 		BackgroundColor3 = Color3.fromRGB(25, 22, 40), BackgroundTransparency = 0.1, ZIndex = 30,
@@ -5717,7 +5606,7 @@ if profile and not profile.StarterChosen then
 			local t = os.clock()
 			for i, cam in ipairs(viewports) do
 				local a = math.sin(t * 0.8 + i) * 0.7
-				cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(a) * 8, 3.4, -math.cos(a) * 8), Vector3.new(0, 2.8, 0))
+				cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(a) * 9.5, 3.9, -math.cos(a) * 9.5), Vector3.new(0, 3.1, 0))
 			end
 			RunService.RenderStepped:Wait()
 		end
@@ -5742,24 +5631,8 @@ if profile and not profile.StarterChosen then
 	panel:Destroy()
 end
 
-----------------------------------------------------------------
--- 回到遊戲
-----------------------------------------------------------------
-fadeToBlack(0.4)
-orbiting = false
-petalsOn = false
-topBar:Destroy()
-bottomBar:Destroy()
-camera.CameraType = Enum.CameraType.Custom
-local char = player.Character
-if char and char:FindFirstChildOfClass("Humanoid") then
-	camera.CameraSubject = char:FindFirstChildOfClass("Humanoid")
-end
-if hud then hud.Enabled = true end
 player:SetAttribute("IntroDone", true)
-tween(black, 0.6, { BackgroundTransparency = 1 })
-task.wait(0.7)
-gui:Destroy()
+if gui then gui:Destroy() end
 ]]></string>
         </Properties>
       </Item>

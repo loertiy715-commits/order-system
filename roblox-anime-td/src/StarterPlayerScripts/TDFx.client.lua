@@ -59,8 +59,13 @@ RunService.Stepped:Connect(function(t)
 		if not model.Parent or not u.body then
 			continue
 		end
-		-- 太遠的角色不播放動作，省效能
-		if (u.base.Position - camPos).Magnitude > 220 then
+		-- 太遠或不在畫面上的角色不播放動作，省效能
+		local pos = u.base.Position
+		if (pos - camPos).Magnitude > 150 then
+			continue
+		end
+		local _, onScreen = camera:WorldToViewportPoint(pos + Vector3.new(0, 3, 0))
+		if not onScreen and t - u.attackAt > ATTACK_TIME then
 			continue
 		end
 		local bob = math.sin(t * 2.2 + u.phase)
@@ -312,7 +317,7 @@ Fx.OnClientEvent:Connect(function(kind, ...)
 			u.attackAt = workspace.DistributedGameTime
 		end
 		local from = (u and u.root.Position or hitPos) + Vector3.new(0, 3, 0)
-		if (hitPos - camera.CFrame.Position).Magnitude > 250 then
+		if (hitPos - camera.CFrame.Position).Magnitude > 160 then
 			return -- 太遠就不畫特效
 		end
 		if effect == "Slash" then

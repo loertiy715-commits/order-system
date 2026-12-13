@@ -974,7 +974,7 @@ remotes.MatchEvent.OnClientEvent:Connect(function(kind, info)
 	tween(ov, 0.4, { BackgroundTransparency = 0 })
 	tween(text, 0.4, { TextTransparency = 0, TextStrokeTransparency = 0.3 })
 	local t0 = os.clock()
-	while os.clock() - t0 < 5 and not (player:GetAttribute("MatchId") and os.clock() - t0 > 2) do
+	while os.clock() - t0 < 4 and not (player:GetAttribute("MatchId") and os.clock() - t0 > 0.5) do
 		dots.Text = string.rep("🌸", math.floor((os.clock() - t0) * 3) % 4)
 		task.wait(0.1)
 	end

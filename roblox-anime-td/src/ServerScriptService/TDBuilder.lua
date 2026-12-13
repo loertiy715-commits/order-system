@@ -26,6 +26,8 @@ local function part(parent, size, cf, color, material, props)
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.CanTouch = false
+	-- 效能：只有大型零件投射陰影，小裝飾不算陰影
+	p.CastShadow = size.Magnitude > 10
 	if props then
 		for k, v in pairs(props) do p[k] = v end
 	end
@@ -110,7 +112,8 @@ function TDBuilder.SetupLighting()
 	cc.Saturation = 0.15
 	cc.Contrast = 0.05
 	cc.TintColor = C(255, 246, 250)
-	ensure("SunRaysEffect").Intensity = 0.06
+	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect")
+	if rays then rays:Destroy() end
 end
 
 ----------------------------------------------------------------
@@ -150,7 +153,6 @@ local function house(parent, d, snowy)
 	part(m, Vector3.new(15.9, 0.6, 0.9), at(0, 12.1, 0), C(40, 40, 50), Enum.Material.Slate, small)
 	local lantern = part(m, Vector3.new(1.2, 1.5, 1.2), at(5.5, 6.6, -6.9), C(230, 50, 50), Enum.Material.Neon,
 		{ Shape = Enum.PartType.Ball, CastShadow = false, CanCollide = false })
-	light(lantern, C(255, 150, 100), 10)
 	m.Parent = parent
 end
 
@@ -166,11 +168,11 @@ local function sakura(parent, d, scale)
 	local main = part(m, Vector3.new(8, 7, 8) * s, base * CFrame.new(0, 8 * s, 0), C(255, 185, 210), Enum.Material.SmoothPlastic, leaf)
 	part(m, Vector3.new(5.5, 5, 5.5) * s, base * CFrame.new(3 * s, 7 * s, 1.5 * s), C(255, 165, 195), Enum.Material.SmoothPlastic, leaf)
 	part(m, Vector3.new(5.5, 5, 5.5) * s, base * CFrame.new(-2.5 * s, 7.3 * s, -1.8 * s), C(255, 200, 220), Enum.Material.SmoothPlastic, leaf)
-	particles(main, {
+	if scale >= 2 then particles(main, {
 		Color = ColorSequence.new(C(255, 185, 210)), Rate = 3 * s, Lifetime = NumberRange.new(5, 7),
 		Speed = NumberRange.new(0.5, 1.5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.6, -1.2, 0),
 		Size = NumberSequence.new(0.25 * s), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
-	})
+	}) end
 	m.Parent = parent
 	return m
 end
@@ -199,7 +201,6 @@ local function lantern(parent, d)
 	local glow = part(m, Vector3.new(0.9, 0.9, 0.9), base * CFrame.new(0, 3.55, 0), C(255, 220, 130), Enum.Material.Neon, small)
 	part(m, Vector3.new(2, 0.4, 2), base * CFrame.new(0, 4.2, 0), STONE, Enum.Material.Slate, small)
 	part(m, Vector3.new(0.6, 0.5, 0.6), base * CFrame.new(0, 4.6, 0), STONE, Enum.Material.Slate, small)
-	light(glow, C(255, 200, 120), 9)
 	m.Parent = parent
 end
 
@@ -232,7 +233,6 @@ local function crystal(parent, d, color)
 	color = color or C(255, 120, 60)
 	for i = 0, 2 do
 		local c = part(parent, Vector3.new(1.2, 4 - i, 1.2), base * CFrame.new((i - 1) * 0.9, 2 - i * 0.3, 0) * CFrame.Angles(0, 0, math.rad((i - 1) * 20)), color, Enum.Material.Neon, { CastShadow = false })
-		if i == 1 then light(c, color, 12, 2) end
 	end
 end
 
@@ -240,11 +240,6 @@ local function lavaPool(parent, d)
 	local base = d.CF
 	part(parent, Vector3.new(9, 0.6, 9), base * CFrame.new(0, 0.1, 0), C(60, 50, 50), Enum.Material.Basalt, { Shape = Enum.PartType.Cylinder, CFrame = base * CFrame.new(0, 0.1, 0) * VERTICAL, Size = Vector3.new(0.6, 9, 9) })
 	local lava = part(parent, Vector3.new(0.4, 7, 7), base * CFrame.new(0, 0.3, 0) * VERTICAL, C(255, 100, 20), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder, CanCollide = false })
-	light(lava, C(255, 120, 40), 14, 2)
-	particles(lava, {
-		Color = ColorSequence.new(C(255, 160, 60)), LightEmission = 1, Rate = 4, Lifetime = NumberRange.new(1, 2),
-		Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.3, 0), EmissionDirection = Enum.NormalId.Right,
-	})
 end
 
 local function pillar(parent, d)
@@ -252,7 +247,6 @@ local function pillar(parent, d)
 	part(parent, Vector3.new(5, 1, 5), base * CFrame.new(0, 0.5, 0), C(70, 60, 60), Enum.Material.Basalt)
 	part(parent, Vector3.new(3.5, 14, 3.5), base * CFrame.new(0, 7.5, 0) * CFrame.Angles(0, 0, math.rad((d.Seed or 0) % 8)), C(90, 75, 70), Enum.Material.Basalt)
 	local cap = part(parent, Vector3.new(1.5, 1.5, 1.5), base * CFrame.new(0, 15.5, 0), C(255, 120, 40), Enum.Material.Neon, { Shape = Enum.PartType.Ball })
-	light(cap, C(255, 120, 40), 14, 2)
 end
 
 local DECOR = {
@@ -355,7 +349,6 @@ function TDBuilder.BuildArena(parent, world, origin)
 	for _, x in ipairs({ -17, 17 }) do
 		local f = part(folder, Vector3.new(1, 6, 1), CFrame.new(deck + Vector3.new(x, 3.5, 0)), C(200, 40, 40))
 		part(folder, Vector3.new(1.6, 1.6, 1.6), CFrame.new(deck + Vector3.new(x, 7, 0)), C(255, 200, 120), Enum.Material.Neon, { Shape = Enum.PartType.Ball })
-		light(f, C(255, 180, 100), 14)
 	end
 
 	-- 天氣
@@ -363,18 +356,18 @@ function TDBuilder.BuildArena(parent, world, origin)
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
 	if world.Theme == "Snow" then
 		particles(sky, {
-			Color = ColorSequence.new(Color3.new(1, 1, 1)), Rate = 60, Lifetime = NumberRange.new(8, 12),
+			Color = ColorSequence.new(Color3.new(1, 1, 1)), Rate = 25, Lifetime = NumberRange.new(8, 12),
 			Speed = NumberRange.new(4, 7), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.35),
 			SpreadAngle = Vector2.new(15, 15),
 		})
 	elseif world.Theme == "Lava" then
 		particles(sky, {
-			Color = ColorSequence.new(C(255, 140, 50)), LightEmission = 1, Rate = 25, Lifetime = NumberRange.new(6, 9),
+			Color = ColorSequence.new(C(255, 140, 50)), LightEmission = 1, Rate = 12, Lifetime = NumberRange.new(6, 9),
 			Speed = NumberRange.new(2, 4), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.25, 0),
 		})
 	else
 		particles(sky, {
-			Color = ColorSequence.new(C(255, 185, 210)), Rate = 20, Lifetime = NumberRange.new(10, 14),
+			Color = ColorSequence.new(C(255, 185, 210)), Rate = 10, Lifetime = NumberRange.new(10, 14),
 			Speed = NumberRange.new(3, 5), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(0.3),
 			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90),
 		})
@@ -474,7 +467,7 @@ function TDBuilder.BuildLobby(parent)
 			post.CanCollide = false
 		end
 		particles(pad, {
-			Color = ColorSequence.new(C(150, 200, 255)), LightEmission = 1, Rate = 10, Lifetime = NumberRange.new(1, 1.5),
+			Color = ColorSequence.new(C(150, 200, 255)), LightEmission = 1, Rate = 5, Lifetime = NumberRange.new(1, 1.5),
 			Speed = NumberRange.new(3, 5), Size = NumberSequence.new(0.3, 0), EmissionDirection = Enum.NormalId.Right,
 		})
 		local label = sign(pad, "空房間\n走進來開始冒險", C(220, 235, 255), UDim2.fromOffset(240, 70), Vector3.new(0, 9, 0))
@@ -489,7 +482,7 @@ function TDBuilder.BuildLobby(parent)
 	local cpad = part(lobby, Vector3.new(0.4, 10, 10), CFrame.new(cpos) * VERTICAL, C(255, 90, 90), Enum.Material.Neon,
 		{ Shape = Enum.PartType.Cylinder, Name = "ChallengePad", Transparency = 0.2 })
 	particles(cpad, {
-		Color = ColorSequence.new(C(255, 140, 120)), LightEmission = 1, Rate = 12, Lifetime = NumberRange.new(1, 1.5),
+		Color = ColorSequence.new(C(255, 140, 120)), LightEmission = 1, Rate = 6, Lifetime = NumberRange.new(1, 1.5),
 		Speed = NumberRange.new(3, 5), Size = NumberSequence.new(0.35, 0), EmissionDirection = Enum.NormalId.Right,
 	})
 	local clabel = sign(cpad, "🔥 每日挑戰", C(255, 200, 190), UDim2.fromOffset(300, 90), Vector3.new(0, 10, 0))
@@ -561,7 +554,6 @@ function TDBuilder.BuildEnemy(def, parent)
 			local a = i * math.pi * 2 / 5
 			add(Vector3.new(s * 0.12, s * 0.3, s * 0.12), CFrame.new(math.cos(a) * s * 0.3, s * 0.68, math.sin(a) * s * 0.3), C(255, 210, 60), { Material = Enum.Material.Neon })
 		end
-		light(body, def.Color, s * 3, 2)
 	end
 	body.Parent = parent
 	return body, extras
