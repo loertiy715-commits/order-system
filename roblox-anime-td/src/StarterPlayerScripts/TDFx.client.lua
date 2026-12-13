@@ -21,21 +21,23 @@ fxFolder.Parent = workspace
 ----------------------------------------------------------------
 -- 角色動作
 ----------------------------------------------------------------
-local units = {} -- [model] = { root, body, neck, rs, ls, base, phase, attackAt, weapon }
+local TDModels = require(ReplicatedStorage:WaitForChild("TDModels"))
+local units = {} -- [model] = { root, motors, base, phase, attackAt, weapon }
 
 local function register(model)
 	local root = model:WaitForChild("Root", 5)
-	if not root then return end
+	if not root or not root:WaitForChild("Body", 5) then return end
+	local motors = {}
+	for _, b in ipairs(TDModels.Bones) do
+		motors[b[1]] = root:FindFirstChild(b[1])
+	end
 	units[model] = {
 		root = root,
-		body = root:WaitForChild("Body", 5),
-		neck = root:FindFirstChild("Neck"),
-		rs = root:FindFirstChild("RShoulder"),
-		ls = root:FindFirstChild("LShoulder"),
+		motors = motors,
 		base = root.CFrame,
 		phase = math.random() * math.pi * 2,
 		attackAt = -10,
-		anim = model:GetAttribute("Anim") or "Swing",
+		weapon = model:GetAttribute("Weapon") or "None",
 	}
 end
 
@@ -51,12 +53,13 @@ arenas.DescendantAdded:Connect(function(m)
 end)
 arenas.DescendantRemoving:Connect(function(m) units[m] = nil end)
 
-local ATTACK_TIME = 0.35
+local ATTACK_TIME = 0.45
+local IDENTITY = CFrame.new()
 
 RunService.Stepped:Connect(function(t)
 	local camPos = camera.CFrame.Position
 	for model, u in pairs(units) do
-		if not model.Parent or not u.body then
+		if not model.Parent then
 			continue
 		end
 		-- 太遠或不在畫面上的角色不播放動作，省效能
@@ -68,39 +71,23 @@ RunService.Stepped:Connect(function(t)
 		if not onScreen and t - u.attackAt > ATTACK_TIME then
 			continue
 		end
-		local bob = math.sin(t * 2.2 + u.phase)
-		local body = CFrame.new(0, bob * 0.1, 0)
-		local neck = CFrame.Angles(0, 0, math.sin(t * 1.3 + u.phase) * 0.06)
-		local rs = CFrame.Angles(bob * 0.08, 0, 0)
-		local ls = CFrame.Angles(-bob * 0.08, 0, 0)
-
+		-- 待機：呼吸起伏、頭微微擺動
+		local breath = math.sin(t * 2.2 + u.phase)
+		local tf = {
+			Waist = CFrame.Angles(breath * 0.025, 0, 0),
+			Neck = CFrame.Angles(0, math.sin(t * 1.3 + u.phase) * 0.08, 0),
+			RShoulder = CFrame.Angles(breath * 0.05, 0, 0),
+			LShoulder = CFrame.Angles(-breath * 0.05, 0, 0),
+		}
 		local a = (t - u.attackAt) / ATTACK_TIME
 		if a >= 0 and a <= 1 then
-			local k = math.sin(a * math.pi) -- 0 → 1 → 0
-			if u.anim == "Aim" then
-				ls = CFrame.Angles(math.rad(85) * k, 0, 0)
-				rs = CFrame.Angles(math.rad(80) * k, 0, math.rad(20) * k)
-				body = body * CFrame.new(0, 0, 0.25 * k)
-			elseif u.anim == "Cast" then
-				rs = CFrame.Angles(math.rad(120) * k, 0, 0)
-				ls = CFrame.Angles(math.rad(40) * k, 0, math.rad(25) * k)
-				body = body * CFrame.Angles(math.rad(-8) * k, 0, 0) * CFrame.new(0, 0.25 * k, 0)
-			elseif u.anim == "Punch" then
-				local left = a > 0.5
-				rs = CFrame.Angles(math.rad(left and 0 or 95) * k, 0, 0)
-				ls = CFrame.Angles(math.rad(left and 95 or 0) * k, 0, 0)
-				body = body * CFrame.new(0, 0, -0.5 * k) * CFrame.Angles(0, math.rad(left and -15 or 15) * k, 0)
-			elseif u.anim == "Swing" then
-				rs = CFrame.Angles(math.rad(150) * k - math.rad(60) * a, 0, math.rad(-20) * k)
-				body = body * CFrame.new(0, 0, -0.4 * k) * CFrame.Angles(0, math.rad(-20) * k, 0)
-			else -- Idle（招財商人）：開心地揮手
-				rs = CFrame.Angles(0, 0, math.rad(-120) * k)
+			for name, cf in pairs(TDModels.AttackPose(u.weapon, a)) do
+				tf[name] = (tf[name] or IDENTITY) * cf
 			end
 		end
-		u.body.Transform = body
-		if u.neck then u.neck.Transform = neck end
-		if u.rs then u.rs.Transform = rs end
-		if u.ls then u.ls.Transform = ls end
+		for name, motor in pairs(u.motors) do
+			motor.Transform = tf[name] or IDENTITY
+		end
 	end
 end)
 

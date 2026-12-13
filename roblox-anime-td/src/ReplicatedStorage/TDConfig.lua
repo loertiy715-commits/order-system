@@ -171,7 +171,7 @@ TDConfig.Units = {
 	NineTailFox = {
 		DisplayName = "九尾妖狐・紅葉", Rarity = "Mythic", Attack = "Splash", Splash = 10, Effect = "Burst", EffectColor = C(255, 120, 40),
 		Cost = 2800, Limit = 1, Damage = 110, Range = 24, Cooldown = 2.4, Upgrades = { 1900, 3300, 4800, 6800, 8800 }, Weapon = "Fan",
-		Look = { Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars", "FoxTails" }, HairColor = C(255, 140, 60), Main = C(160, 30, 40), Accent = C(255, 210, 80), Eye = C(255, 180, 40), Blush = true },
+		Look = { Hair = "Long", Outfit = "Kimono", Accessories = { "FoxEars", "FoxTails" }, HairColor = C(255, 140, 60), Main = C(160, 30, 40), Accent = C(255, 210, 80), Bottom = C(70, 20, 35), Eye = C(255, 180, 40), Blush = true },
 	},
 	-- 神秘
 	VoidEmpress = {

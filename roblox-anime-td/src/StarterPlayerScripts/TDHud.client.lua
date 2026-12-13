@@ -198,6 +198,10 @@ local detailPortrait
 local dName = label(detailBody, { Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(10, 8), ZIndex = 13, TextStrokeTransparency = 0.2 })
 local dRarity = label(detailBody, { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 38), ZIndex = 13 })
 local vpHolder = new("Frame", { Size = UDim2.new(0, 150, 0, 170), Position = UDim2.fromOffset(10, 64), BackgroundTransparency = 1, ZIndex = 12 }, detailBody)
+local viewBtn = button(detailBody, { Text = "👁 查看", Size = UDim2.fromOffset(70, 26), Position = UDim2.fromOffset(84, 204), Color = T.Pink, ZIndex = 15 })
+viewBtn.MouseButton1Click:Connect(function()
+	if selectedUnit then UI.showcase(selectedUnit) end
+end)
 local statsBox = new("Frame", { Size = UDim2.new(1, -176, 0, 170), Position = UDim2.fromOffset(168, 64), BackgroundTransparency = 1, ZIndex = 12 }, detailBody)
 new("UIListLayout", { Padding = UDim.new(0, 2) }, statsBox)
 local statLines = {}
@@ -660,6 +664,13 @@ local function reveal(results)
 		local s = new("UIScale", { Scale = 0 }, card)
 		tween(s, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
 		if not skip then task.wait(def.Rarity == "Mythic" and 0.6 or (def.Rarity == "Secret" and 0.9 or 0.12)) end
+	end
+	-- 抽到神話 / 神秘：直接進入角色展示畫面
+	for _, r in ipairs(results) do
+		local rarity = Config.Units[r.Name].Rarity
+		if rarity == "Mythic" or rarity == "Secret" then
+			UI.showcase(r.Name, { Wait = true, Subtitle = r.New and "NEW!" or nil })
+		end
 	end
 	local cont = label(ov, { Text = "點擊畫面繼續", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -30), Size = UDim2.fromOffset(300, 30), ZIndex = 65, TextColor3 = T.Dim })
 	tween(cont, 0.8, { TextTransparency = 0.6 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)

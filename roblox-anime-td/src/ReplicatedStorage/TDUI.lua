@@ -320,4 +320,143 @@ function TDUI.inMatch()
 	return player:GetAttribute("MatchId") ~= nil
 end
 
+----------------------------------------------------------------
+-- 角色展示畫面：放射光芒 + 大大的 3D 角色（可以左右旋轉），點畫面關閉
+-- opts.Subtitle：名字下面多一行字（例如 NEW!）
+-- opts.Wait   ：true = 等玩家關掉才回傳
+----------------------------------------------------------------
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+function TDUI.showcase(name, opts)
+	opts = opts or {}
+	local def = Config.Units[name]
+	if not def then return end
+	local rar = Config.Rarities[def.Rarity]
+	local col = rar.Color
+	local closed = false
+
+	local ov = new("TextButton", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = C(8, 6, 16), BackgroundTransparency = 0.05,
+		Text = "", AutoButtonColor = false, ZIndex = 80,
+	}, TDUI.Overlay)
+
+	-- 放射光芒（慢慢旋轉）
+	local rays = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.5), Size = UDim2.fromOffset(1700, 1700),
+		BackgroundTransparency = 1, ZIndex = 81,
+	}, ov)
+	for i = 1, 18 do
+		local r = new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, 0, 0, 24 + (i % 3) * 26), Rotation = i * 10,
+			BackgroundColor3 = TDUI.lighter(col, 0.25), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 81,
+		}, rays)
+		TDUI.gradient(r, C(255, 255, 255), C(255, 255, 255), 0).Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1),
+		})
+	end
+	local glow = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.5), Size = UDim2.fromOffset(560, 560),
+		BackgroundColor3 = TDUI.lighter(col, 0.5), BackgroundTransparency = 0.45, ZIndex = 82,
+	}, ov)
+	TDUI.corner(glow, 1000)
+	TDUI.pop(glow, 0.3)
+
+	-- 3D 角色
+	local vp = new("ViewportFrame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.52), Size = UDim2.fromScale(0.5, 0.95),
+		BackgroundTransparency = 1, ZIndex = 83, Ambient = C(210, 200, 225), LightColor = C(255, 255, 255),
+		LightDirection = Vector3.new(-0.4, -1, 0.7),
+	}, ov)
+	local model = TDModels.BuildUnit(name, CFrame.new(), { Static = true, NoFx = true })
+	model.Parent = vp
+	local cam = new("Camera", { FieldOfView = 34 }, vp)
+	vp.CurrentCamera = cam
+	local yaw, spin = math.rad(-20), 0
+	local function placeCam()
+		cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(yaw) * 12.5, 3.7, -math.cos(yaw) * 12.5), Vector3.new(0, 3.0, 0))
+	end
+	placeCam()
+
+	-- 左邊的資料
+	local info = new("Frame", {
+		AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 40, 0.45, 0), Size = UDim2.fromOffset(420, 360),
+		BackgroundTransparency = 1, ZIndex = 84,
+	}, ov)
+	new("UIScale", { Scale = TDUI.scale() }, info)
+	TDUI.label(info, { Text = def.DisplayName, Size = UDim2.new(1, 0, 0, 56), TextXAlignment = Enum.TextXAlignment.Left, TextStrokeTransparency = 0, ZIndex = 85 })
+	local line = new("Frame", { Size = UDim2.new(0.8, 0, 0, 3), Position = UDim2.fromOffset(0, 60), BackgroundColor3 = col, BorderSizePixel = 0, ZIndex = 85 }, info)
+	TDUI.gradient(line, C(255, 255, 255), C(255, 255, 255), 0).Transparency = NumberSequence.new(0, 1)
+	TDUI.label(info, { Text = rar.DisplayName .. (opts.Subtitle and ("　" .. opts.Subtitle) or ""), Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 70),
+		TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = col, TextStrokeTransparency = 0, ZIndex = 85 })
+	local prog = TDUI.progress(name)
+	local s = Config.GetStats(name, 1, prog)
+	local lines = { ("Lv.%d　%s"):format(prog.Level, Config.StarText(prog.Stars)) }
+	if def.Attack == "Farm" then
+		table.insert(lines, "💰 每波收入　¥" .. s.Income)
+	else
+		table.insert(lines, "⚔️ 傷害　" .. s.Damage)
+		table.insert(lines, ("⏱️ 冷卻　%.2f 秒"):format(s.Cooldown))
+		table.insert(lines, ("🎯 射程　%.1f"):format(s.Range))
+	end
+	table.insert(lines, "💴 放置費用　¥" .. def.Cost)
+	for i, text in ipairs(lines) do
+		TDUI.label(info, { Text = text, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 116 + (i - 1) * 36),
+			TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 85, TextStrokeTransparency = 0.2 })
+	end
+
+	-- 下方按鈕：按住旋轉
+	local bar = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -24), Size = UDim2.fromOffset(470, 46),
+		BackgroundTransparency = 1, ZIndex = 85,
+	}, ov)
+	new("UIScale", { Scale = TDUI.scale() }, bar)
+	local function holdButton(text, x, dir)
+		local b = TDUI.button(bar, { Text = text, Size = UDim2.fromOffset(140, 42), Position = UDim2.fromOffset(x, 2), Color = T.Card, ZIndex = 86 })
+		b.MouseButton1Down:Connect(function() spin = dir end)
+		b.MouseButton1Up:Connect(function() spin = 0 end)
+		b.MouseLeave:Connect(function() if spin == dir then spin = 0 end end)
+		return b
+	end
+	holdButton("◀ 左轉 (Q)", 0, -1)
+	TDUI.button(bar, { Text = "關閉", Size = UDim2.fromOffset(150, 42), Position = UDim2.fromOffset(160, 2), Color = T.Pink, ZIndex = 86 }, function()
+		closed = true
+	end)
+	holdButton("右轉 (E) ▶", 330, 1)
+	TDUI.label(ov, { Text = "點擊畫面任何地方繼續", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -76),
+		Size = UDim2.fromOffset(300, 22), TextColor3 = T.Dim, ZIndex = 85 })
+
+	ov.MouseButton1Click:Connect(function() closed = true end)
+	local keyConn = UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Q then spin = -1 elseif input.KeyCode == Enum.KeyCode.E then spin = 1 end
+	end)
+	local keyUp = UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.E then spin = 0 end
+	end)
+	local stepConn = RunService.RenderStepped:Connect(function(dt)
+		rays.Rotation += dt * 12
+		if spin ~= 0 then
+			yaw += spin * dt * 2.2
+			placeCam()
+		end
+	end)
+
+	local function cleanup()
+		stepConn:Disconnect()
+		keyConn:Disconnect()
+		keyUp:Disconnect()
+		ov:Destroy()
+	end
+	if opts.Wait then
+		repeat task.wait() until closed
+		cleanup()
+	else
+		task.spawn(function()
+			repeat task.wait() until closed
+			cleanup()
+		end)
+	end
+end
+
 return TDUI
