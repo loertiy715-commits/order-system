@@ -1,5 +1,5 @@
--- TDIntro (LocalScript)  放在 StarterPlayer > StarterPlayerScripts
--- 負責：開場動畫（鏡頭飛越小鎮 + 標題 + 櫻花）以及第一次進遊戲的「初始角色三選一」
+-- TDIntro (LocalScript)  StarterPlayer > StarterPlayerScripts
+-- 負責：開場動畫（鏡頭飛越大廳主城 + 標題 + 櫻花）以及第一次進遊戲的「初始角色三選一」
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,11 +14,10 @@ local TDModels = require(ReplicatedStorage:WaitForChild("TDModels"))
 local remotes = ReplicatedStorage:WaitForChild("TDRemotes")
 local GetProfileFn = remotes:WaitForChild("GetProfile")
 local ChooseStarterFn = remotes:WaitForChild("ChooseStarter")
-workspace:WaitForChild("TDMap")
+workspace:WaitForChild("Lobby")
 
 local playerGui = player:WaitForChild("PlayerGui")
 local FONT = Enum.Font.FredokaOne
-local WP = Config.Waypoints
 
 local function new(className, props, parent)
 	local o = Instance.new(className)
@@ -34,7 +33,7 @@ local function tween(obj, time, goal, style, dir)
 end
 
 -- 開場時先把遊戲介面藏起來
-local hud = playerGui:WaitForChild("TDGui", 10)
+local hud = playerGui:WaitForChild("TDMain", 10)
 if hud then hud.Enabled = false end
 
 local gui = new("ScreenGui", { Name = "TDIntro", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 100 }, playerGui)
@@ -106,17 +105,16 @@ end)
 ----------------------------------------------------------------
 -- 鏡頭飛越
 ----------------------------------------------------------------
-local portal = WP[1] + Vector3.new(-3, 7, 0)
-local base = WP[#WP]
 local function look(from, at) return CFrame.lookAt(from, at) end
 
+-- 大櫻花樹 → 召喚神殿 → 冒險之門 → 每日挑戰
 local SHOTS = {
-	{ look(portal + Vector3.new(28, 6, 22), portal), look(portal + Vector3.new(18, 3, -16), portal), 3 },
-	{ look(Vector3.new(-62, 6, -48), Vector3.new(-25, 3, 0)), look(Vector3.new(-34, 9, 22), Vector3.new(-70, 3, 60)), 3.2 },
-	{ look(Vector3.new(-25, 14, 72), Vector3.new(30, 5, 88)), look(Vector3.new(42, 12, 68), Vector3.new(84, 6, 50)), 3.2 },
-	{ look(base + Vector3.new(-18, 8, 22), base + Vector3.new(6, 6, 0)), look(base + Vector3.new(-28, 20, -22), base + Vector3.new(6, 4, 0)), 3 },
+	{ look(Vector3.new(-14, 4, 26), Vector3.new(0, 16, 0)), look(Vector3.new(16, 10, 24), Vector3.new(0, 20, 0)), 3.2 },
+	{ look(Vector3.new(-22, 6, -18), Vector3.new(0, 10, -50)), look(Vector3.new(14, 12, -22), Vector3.new(0, 12, -50)), 3.2 },
+	{ look(Vector3.new(30, 6, -36), Vector3.new(62, 4, -10)), look(Vector3.new(34, 8, 30), Vector3.new(62, 6, 6)), 3.2 },
+	{ look(Vector3.new(-30, 5, 22), Vector3.new(-62, 4, 0)), look(Vector3.new(-34, 12, -20), Vector3.new(-62, 6, 0)), 3 },
 }
-local FINAL = look(Vector3.new(0, 115, 95), Vector3.new(0, 0, -5))
+local FINAL = look(Vector3.new(0, 70, 105), Vector3.new(0, 4, 0))
 
 local skipped = false
 skipBtn.MouseButton1Click:Connect(function() skipped = true end)
@@ -226,7 +224,7 @@ if profile and not profile.StarterChosen then
 		new("UICorner", { CornerRadius = UDim.new(0, 10) }, vp)
 		local vpCam = new("Camera", { FieldOfView = 40 }, vp)
 		vp.CurrentCamera = vpCam
-		TDModels.BuildUnit(name, CFrame.new(), { Static = true }).Parent = vp
+		TDModels.BuildUnit(name, CFrame.new(), { Static = true, NoFx = true }).Parent = vp
 		table.insert(viewports, vpCam)
 
 		new("TextLabel", {

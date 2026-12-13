@@ -1,4 +1,4 @@
--- TDFx (LocalScript)  放在 StarterPlayer > StarterPlayerScripts
+-- TDFx (LocalScript)  StarterPlayer > StarterPlayerScripts
 -- 負責：角色待機 / 攻擊動作、攻擊特效、傷害數字、波次與 BOSS 橫幅
 -- 這些都只在玩家自己的電腦上播放，不會增加伺服器負擔。
 
@@ -12,7 +12,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local remotes = ReplicatedStorage:WaitForChild("TDRemotes")
 local Fx = remotes:WaitForChild("Fx")
-local unitFolder = workspace:WaitForChild("TDUnits")
+local arenas = workspace:WaitForChild("Arenas")
 
 local fxFolder = Instance.new("Folder")
 fxFolder.Name = "LocalFx"
@@ -35,13 +35,21 @@ local function register(model)
 		base = root.CFrame,
 		phase = math.random() * math.pi * 2,
 		attackAt = -10,
-		weapon = model:GetAttribute("Weapon"),
+		anim = model:GetAttribute("Anim") or "Swing",
 	}
 end
 
-for _, m in ipairs(unitFolder:GetChildren()) do task.spawn(register, m) end
-unitFolder.ChildAdded:Connect(function(m) task.spawn(register, m) end)
-unitFolder.ChildRemoved:Connect(function(m) units[m] = nil end)
+-- 戰場的角色都放在 workspace.Arenas.<id>.Units 底下
+local function isUnit(m)
+	return m:IsA("Model") and m.Parent and m.Parent.Name == "Units"
+end
+for _, m in ipairs(arenas:GetDescendants()) do
+	if isUnit(m) then task.spawn(register, m) end
+end
+arenas.DescendantAdded:Connect(function(m)
+	if isUnit(m) then task.spawn(register, m) end
+end)
+arenas.DescendantRemoving:Connect(function(m) units[m] = nil end)
 
 local ATTACK_TIME = 0.35
 
@@ -64,20 +72,24 @@ RunService.Stepped:Connect(function(t)
 		local a = (t - u.attackAt) / ATTACK_TIME
 		if a >= 0 and a <= 1 then
 			local k = math.sin(a * math.pi) -- 0 → 1 → 0
-			if u.weapon == "Bow" then
+			if u.anim == "Aim" then
 				ls = CFrame.Angles(math.rad(85) * k, 0, 0)
 				rs = CFrame.Angles(math.rad(80) * k, 0, math.rad(20) * k)
-			elseif u.weapon == "Staff" then
-				rs = CFrame.Angles(math.rad(110) * k, 0, 0)
-				body = body * CFrame.Angles(math.rad(-6) * k, 0, 0)
-			elseif u.weapon == "Fists" then
+				body = body * CFrame.new(0, 0, 0.25 * k)
+			elseif u.anim == "Cast" then
+				rs = CFrame.Angles(math.rad(120) * k, 0, 0)
+				ls = CFrame.Angles(math.rad(40) * k, 0, math.rad(25) * k)
+				body = body * CFrame.Angles(math.rad(-8) * k, 0, 0) * CFrame.new(0, 0.25 * k, 0)
+			elseif u.anim == "Punch" then
 				local left = a > 0.5
 				rs = CFrame.Angles(math.rad(left and 0 or 95) * k, 0, 0)
 				ls = CFrame.Angles(math.rad(left and 95 or 0) * k, 0, 0)
-				body = body * CFrame.new(0, 0, -0.5 * k)
-			else -- 劍 / 槍：揮砍
+				body = body * CFrame.new(0, 0, -0.5 * k) * CFrame.Angles(0, math.rad(left and -15 or 15) * k, 0)
+			elseif u.anim == "Swing" then
 				rs = CFrame.Angles(math.rad(150) * k - math.rad(60) * a, 0, math.rad(-20) * k)
-				body = body * CFrame.new(0, 0, -0.4 * k)
+				body = body * CFrame.new(0, 0, -0.4 * k) * CFrame.Angles(0, math.rad(-20) * k, 0)
+			else -- Idle（招財商人）：開心地揮手
+				rs = CFrame.Angles(0, 0, math.rad(-120) * k)
 			end
 		end
 		u.body.Transform = body
@@ -258,12 +270,32 @@ local function showBanner(text, kind)
 	end)
 end
 
-ReplicatedStorage:GetAttributeChangedSignal("Wave"):Connect(function()
-	local w = ReplicatedStorage:GetAttribute("Wave") or 0
-	if w > 0 then
-		showBanner(("第 %d 波"):format(w), "Wave")
-	end
-end)
+-- 基地被打到：畫面紅框閃一下 + 鏡頭小震動
+local function baseHit()
+	local flash = Instance.new("Frame")
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.BackgroundTransparency = 1
+	flash.BorderSizePixel = 0
+	flash.Parent = bannerGui
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(255, 30, 50)
+	stroke.Thickness = 18
+	stroke.Transparency = 0.2
+	stroke.Parent = flash
+	TweenService:Create(stroke, TweenInfo.new(0.5), { Transparency = 1 }):Play()
+	Debris:AddItem(flash, 0.6)
+	local start = os.clock()
+	local conn
+	conn = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - start
+		if t > 0.25 then
+			conn:Disconnect()
+			return
+		end
+		local s = (0.25 - t) * 1.2
+		camera.CFrame *= CFrame.new(math.random(-10, 10) / 100 * s, math.random(-10, 10) / 100 * s, 0)
+	end)
+end
 
 ----------------------------------------------------------------
 -- 伺服器事件
@@ -301,5 +333,9 @@ Fx.OnClientEvent:Connect(function(kind, ...)
 		floatingText(pos, text, color)
 	elseif kind == "Banner" then
 		showBanner(...)
+	elseif kind == "BaseHit" then
+		local pos, dmg = ...
+		baseHit()
+		floatingText(pos + Vector3.new(0, 8, 0), "-" .. tostring(dmg), Color3.fromRGB(255, 60, 60))
 	end
 end)

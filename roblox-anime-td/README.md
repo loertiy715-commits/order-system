@@ -1,109 +1,108 @@
-# 動漫風塔防遊戲（Roblox）
+# 櫻花守衛戰 Sakura Guardians（Roblox 動漫風塔防）
 
-原創角色的動漫風塔防遊戲：抽卡召喚 → 組隊 → 放置角色擋怪 → 升級 → 打 BOSS。
+原創角色的動漫風塔防遊戲：大廳主城 → 召喚角色 → 組隊選關 → 放置角色擋怪 → 強化 → 打 BOSS → 拿獎勵升級。
+所有角色、地圖、名稱都是原創的，沒有使用任何現有動畫或遊戲的角色。
 
-## 安裝到 Roblox Studio（複製貼上）
+## 最簡單的安裝方式（推薦）
 
-1. 開 Roblox Studio，用 **Baseplate** 範本建立新遊戲（腳本會自動刪掉原本的 Baseplate，生成整座小鎮）。
-2. 在 **ReplicatedStorage** 新增兩個 **ModuleScript**：
-   - `TDConfig` ← 貼上 `src/ReplicatedStorage/TDConfig.lua`
-   - `TDModels` ← 貼上 `src/ReplicatedStorage/TDModels.lua`
-3. 在 **ServerScriptService** 新增一個 **Script**，命名 `GameManager`，貼上 `src/ServerScriptService/GameManager.server.lua`。
-4. 在 **StarterPlayer > StarterPlayerScripts** 新增三個 **LocalScript**：
-   - `TDClient` ← `src/StarterPlayerScripts/TDClient.client.lua`（介面、召喚、隊伍、放置）
-   - `TDFx` ← `src/StarterPlayerScripts/TDFx.client.lua`（角色動作、攻擊特效、橫幅）
-   - `TDIntro` ← `src/StarterPlayerScripts/TDIntro.client.lua`（開場動畫、初始選角）
-5. 按 **Play** 測試。
+1. 下載 `SakuraGuardians.rbxlx`。
+2. 開 Roblox Studio → **檔案 → 從檔案開啟**，選這個檔案。
+3. 按上方的 **▶ 遊玩**。
 
-> 名稱要完全一樣（大小寫也要一樣），腳本之間是用名字互相找的。
->
-> 存檔：要先發布遊戲（File > Publish to Roblox），並在 Game Settings > Security 開啟
-> **Enable Studio Access to API Services**，Studio 中才能保存。沒開也能玩，只是不會存檔。
+> 存檔：要先 **檔案 → 發布到 Roblox**，再到 **遊戲設定 → 安全性** 開啟
+> **「允許 Studio 存取 API 服務」**，Studio 裡才會存檔。沒開也能玩，只是離開後進度不保存。
 
-用 Rojo 的話：`rojo serve` 即可（已附 `default.project.json`）。
+用 Rojo 的話：`rojo serve`（已附 `default.project.json`），或 `rojo build default.project.json -o SakuraGuardians.rbxlx`。
 
-## 開場流程
+## 檔案結構
 
-1. **開場動畫**：鏡頭依序飛過傳送門 → 道路 → 南側街道 → 終點神社，最後俯瞰整座小鎮並出現遊戲標題（可按「跳過」）。
-2. **初始角色三選一**（每個帳號只出現一次）：
-   - ⚔️ 木刀少年・小翔（近戰劍士）
-   - 🏹 弓道少女・小葵（遠程射手）
-   - 👊 鐵拳番長・剛（範圍格鬥）
-3. 進入遊戲。
+| 位置 | 名稱 | 類型 | 用途 |
+|---|---|---|---|
+| ReplicatedStorage | `TDConfig` | ModuleScript | 所有數值：角色、卡池、敵人、世界、關卡、潛能 |
+| ReplicatedStorage | `TDModels` | ModuleScript | 原創 Q 版角色模型（骨架、髮型、服裝、武器） |
+| ReplicatedStorage | `TDUI` | ModuleScript | 玩家端介面工具（按鈕、視窗、通知、頭像） |
+| ServerScriptService | `GameServer` | Script | 伺服器入口 |
+| ServerScriptService | `TDBuilder` | ModuleScript | 蓋大廳主城、三個世界的戰場、敵人模型 |
+| ServerScriptService | `TDData` | ModuleScript | 存檔、召喚、升星、潛能重骰 |
+| ServerScriptService | `TDLobby` | ModuleScript | 傳送台組隊、選關、倒數 |
+| ServerScriptService | `TDMatch` | ModuleScript | 戰鬥（可同時多場）、波次、獎勵 |
+| StarterPlayerScripts | `TDHud` | LocalScript | 大廳介面、角色收藏、召喚、潛能、選關 |
+| StarterPlayerScripts | `TDBattle` | LocalScript | 戰鬥介面、放置、強化面板、小地圖、結算 |
+| StarterPlayerScripts | `TDFx` | LocalScript | 角色動作、攻擊特效、橫幅 |
+| StarterPlayerScripts | `TDIntro` | LocalScript | 開場動畫、初始角色三選一 |
 
-遊戲名稱可在 `TDConfig.GameTitle` / `GameSubtitle` 修改；初始角色在 `TDConfig.StarterChoices`。
+## 大廳主城
 
-## 人物模型
+大廳和戰場在同一個地點（不用切換伺服器）：
 
-- 全部用 Part 拼成的原創 Q 版角色，每個角色有不同的**髮型、配件、眼睛顏色、服裝、武器**。
-- 有骨架（Motor6D），會播放**待機呼吸**和**攻擊動作**（劍揮砍、弓拉弓、法杖施法、拳頭連打）。
-- 外觀在 `TDConfig.Looks` 修改：
-  - `Hair`：Short / Spiky / Long / Twintail / Ponytail / Bun
-  - `Accessories`：Headband / WitchHat / Horns / Crown / Halo / Mask / FoxEars / MerchantHat / Cape / Scarf
-  - `Bottom`：Pants / Skirt；`Eye`、`Accent`、`Blush`、`Top`
-
-## 城鎮與效能
-
-- 日式動漫小鎮：商店街房屋、櫻花樹（花瓣飄落）、路口石燈籠、紫色傳送門、傍晚暖色光、Bloom 與調色。
-- 裝飾位置在 `TDConfig.Decor`，建築物周圍不能放角色。
-- 效能優化：
-  - 角色動作、攻擊特效、傷害數字都改在**玩家端**播放，伺服器只送一個事件，不再產生大量特效零件。
-  - 敵人改用 `BulkMoveTo` 一次移動。
-  - 離鏡頭太遠的角色不播動作、不畫特效；小零件關閉陰影與碰撞檢測。
-
-## 操作
-
-| 操作 | 按鍵 |
-|---|---|
-| 選角色放置 | 點底部格子 或 按 `1`~`4` |
-| 放置 | 左鍵點地面（綠色＝可放，紅色＝不行） |
-| 連續放置 | 按住 `Shift` 點擊 |
-| 取消 | 右鍵 或 `Q` |
-| 查看 / 升級 / 賣出 | 點自己的角色，`E` 快速升級 |
-| 召喚、編隊 | 左側「🎲 召喚」「🎒 角色 / 隊伍」按鈕 |
+- **北：召喚神殿**：走近按 `E`（或點左邊「召喚」）。
+- **東：冒險之門**：4 個傳送台，走上去就開房，最多 4 人一起出發。
+- **西：每日挑戰**：每天換世界與特殊規則，第一次通關有額外 💎150 + 🧊2。
+- **西南：潛能工坊**：用潛能方塊重骰角色潛能。
+- 中央大櫻花樹與池塘、石燈籠、和風房屋。
 
 ## 玩法
 
-- 新玩家有 **500 寶石**，並可從三個初始角色中選一個。
-- 召喚 x1 = 50 寶石，x10 = 450 寶石。機率：普通 50% / 稀有 38% / 傳奇 10% / 神話 1.8% / 神秘 0.2%。
-- 每清一波 +10 寶石，通關 +150 寶石。
-- 共 15 波，第 5、10、15 波有 BOSS。敵人走到基地會扣基地血量，歸零就輸。
-- 「招財商人」不會攻擊，但每波結束給你金錢。
+1. 第一次進遊戲：開場動畫 → 初始角色三選一（木刀少年・小翔 / 弓道少女・小葵 / 鐵拳番長・剛）。
+2. 召喚更多角色、組 6 人隊伍。
+3. 走上冒險之門 → 選 **世界 / Act / 難度** → 倒數結束（或按「立即出發」）傳送到戰場。
+4. 準備時間放角色 → 打完所有波次就勝利。
 
-## 角色永久等級（經驗值）
+### 世界與關卡
 
-- 每個角色有永久等級 **Lv.1 ~ Lv.50**，會存檔。
-- 每升 1 級：傷害 / 招財收入 **+2%**（Lv.50 = +98%）。
-- 獲得經驗：
-  - 每清一波，**場上**的角色各 +20 XP（同一種角色放幾隻都只算一次）
-  - 通關時，**隊伍裡**的角色各 +150 XP
-- 升級所需 XP：100、140、180…（每級多 40）
-- 角色背包會顯示等級與經驗條；場上角色頭上顯示「Lv.永久等級 / 強化 單場升級」。
-- 調整數值：`TDConfig.MaxUnitLevel`、`XPPerWave`、`WinXP`、`BonusPerLevel`、`XPToNext`
-
-## 修改數值
-
-全部都在 `TDConfig`：
-- `TDConfig.Units`：新增 / 修改角色（傷害、射程、價格、升級費用、外觀顏色、攻擊特效）
-- `TDConfig.Enemies`：敵人血量、速度、獎勵
-- `TDConfig.GetWave`：每一波出什麼怪
-- `TDConfig.Waypoints`：敵人路線
-- `TDConfig.Rarities`：抽卡機率
-
-## 星級（重複角色升星）
-
-- 每個角色 **1★ ~ 5★**，會存檔。
-- 抽到重複角色後，在「🎒 角色 / 隊伍」按「升星」消耗重複角色：
-  2★ 要 1 個、3★ 要 2 個、4★ 要 3 個、5★ 要 4 個。
-- 每多 1 星：傷害 / 招財收入 **+15%**、射程 **+3%**；場上已放置的同名角色也會立刻變強。
-- 調整數值：`TDConfig.MaxStars`、`StarDamageBonus`、`StarRangeBonus`、`StarCost`
-
-## 稀有度（5 級）
-
-| 稀有度 | 機率 | 角色 |
+| 世界 | 解鎖條件 | 特色 |
 |---|---|---|
-| 普通 | 50% | 竹槍兵・阿竹、符紙學徒・小符 |
-| 稀有 | 38% | 木刀少年・小翔、弓道少女・小葵、鐵拳番長・剛、冰結巫女・雪乃、招財商人・金太 |
-| 傳奇 | 10% | 炎之術士・焰、雷霆武士・迅、暗影狙擊手・夜 |
-| 神話 | 1.8% | 天空龍姬・蒼 |
-| 神秘 | 0.2% | 虛空女帝・零 |
+| 🌸 櫻花小鎮 | 一開始就能玩 | 櫻花、和風房屋 |
+| ❄️ 雪月神社 | 通關櫻花小鎮 Act 3 | 雪景、松樹、雪人，敵人更硬 |
+| 🌋 熔岩遺跡 | 通關雪月神社 Act 3 | 熔岩池、水晶、石柱，最終 BOSS |
+
+- 每個世界 6 個 Act，波數 10 / 12 / 14 / 16 / 18 / 20。Act 3 起有中 BOSS，Act 6 有世界 BOSS。
+- 要先通關上一個 Act 才能玩下一個；**困難**模式要先用普通通關（敵人血量 ×1.8，獎勵 ×1.6）。
+- 每日挑戰規則：敵人回血 / 疾行 / 鋼鐵之軀 / 大軍壓境。
+
+### 戰鬥操作
+
+| 操作 | 方式 |
+|---|---|
+| 選角色放置 | 點底部角色 或 按 `1`~`6` |
+| 放置 | 左鍵點地面（綠＝可以，紅＝不行）；手機：點地面後按「放置」 |
+| 旋轉 | `R` 或「旋轉」按鈕 |
+| 連續放置 | 按住 `Shift` 點擊 |
+| 取消 | 右鍵 / `Q` / 「取消」 |
+| 強化 / 賣出 / 切換目標 | 點自己的角色（`F` 快速強化） |
+| 攻擊目標 | 最前 / 最後 / 最強 / 最弱 / 最近 |
+| 自動跳過 | 右上角按鈕（全隊都開才會加速） |
+
+畫面上方有地圖名稱、基地血量、波次、剩餘敵人；右下有小地圖；每波結束會顯示收入。
+結算畫面顯示寶石、經驗、方塊、角色經驗與每個角色的總傷害，可以選「再玩一次」或「回到大廳」。
+
+## 角色成長
+
+- **稀有度**：普通、稀有、傳奇、神話、神秘（共 16 個原創角色）。
+- **永久等級** Lv.1~50：每級傷害 +2%。上場的角色每波 +15 XP，勝利時隊伍角色 +120 XP。
+- **星級** ★1~★5：用重複角色升星（★1→★2 要 1 個、★2→★3 要 2 個…），每星傷害 +15%、射程 +3%。
+- **潛能**（傷害 / 攻速 / 射程）：等級 C(-5%) / B(0) / A(+6%) / S(+12%) / SS(+20%)，用 🧊 潛能方塊重骰（單項 1 個、全部 2 個）。
+- **玩家等級**：打關卡拿經驗，每升一級送 💎25。
+
+## 召喚
+
+| 卡池 | 普通 | 稀有 | 傳奇 | 神話 | 神秘 | 保底 |
+|---|---|---|---|---|---|---|
+| 常駐 | 50% | 38% | 10% | 1.8% | 0.2% | 神話 150 抽 / 神秘 1000 抽 |
+| 限定（九尾妖狐・紅葉） | 45% | 40% | 11.5% | 3.2% | 0.3% | 神話 100 抽 / 神秘 800 抽 |
+
+x1 = 💎50，x10 = 💎450。新玩家有 💎600 和 🧊3。
+
+## 想自己修改？
+
+全部數值都在 `TDConfig`：
+- 新增角色：在 `TDConfig.Units` 加一筆（外觀 `Look`、武器 `Weapon`、數值）。
+- 改卡池：`TDConfig.Banners`。
+- 改世界路線：`TDConfig.Worlds[n].Waypoints`（裝飾會依路線自動重新排）。
+- 遊戲名稱：`TDConfig.GameTitle`。
+
+## 還沒在真正的 Roblox 裡測試過的地方
+
+程式都通過了語法檢查和數值測試，但以下要在 Studio 實際跑過才知道效果，有問題請把 **輸出（Output）** 視窗的紅字貼給我：
+- 屋頂 WedgePart 的方向、角色動作（Motor6D）是否自然。
+- 介面在手機上的大小。

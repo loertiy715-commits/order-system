@@ -1,19 +1,49 @@
 {
-  "name": "AnimeTowerDefense",
+  "name": "SakuraGuardians",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "TDConfig": { "$path": "src/ReplicatedStorage/TDConfig.lua" },
-      "TDModels": { "$path": "src/ReplicatedStorage/TDModels.lua" }
+      "TDConfig": {
+        "$path": "src/ReplicatedStorage/TDConfig.lua"
+      },
+      "TDModels": {
+        "$path": "src/ReplicatedStorage/TDModels.lua"
+      },
+      "TDUI": {
+        "$path": "src/ReplicatedStorage/TDUI.lua"
+      }
     },
     "ServerScriptService": {
-      "GameManager": { "$path": "src/ServerScriptService/GameManager.server.lua" }
+      "GameServer": {
+        "$path": "src/ServerScriptService/GameServer.server.lua"
+      },
+      "TDBuilder": {
+        "$path": "src/ServerScriptService/TDBuilder.lua"
+      },
+      "TDData": {
+        "$path": "src/ServerScriptService/TDData.lua"
+      },
+      "TDMatch": {
+        "$path": "src/ServerScriptService/TDMatch.lua"
+      },
+      "TDLobby": {
+        "$path": "src/ServerScriptService/TDLobby.lua"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "TDClient": { "$path": "src/StarterPlayerScripts/TDClient.client.lua" },
-        "TDFx": { "$path": "src/StarterPlayerScripts/TDFx.client.lua" },
-        "TDIntro": { "$path": "src/StarterPlayerScripts/TDIntro.client.lua" }
+        "TDHud": {
+          "$path": "src/StarterPlayerScripts/TDHud.client.lua"
+        },
+        "TDBattle": {
+          "$path": "src/StarterPlayerScripts/TDBattle.client.lua"
+        },
+        "TDFx": {
+          "$path": "src/StarterPlayerScripts/TDFx.client.lua"
+        },
+        "TDIntro": {
+          "$path": "src/StarterPlayerScripts/TDIntro.client.lua"
+        }
       }
     }
   }
