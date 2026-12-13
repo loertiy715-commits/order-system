@@ -3,11 +3,20 @@
 
 local TDConfig = {}
 
+TDConfig.GameTitle = "櫻花守衛戰"           -- 遊戲名稱（開場動畫會顯示）
+TDConfig.GameSubtitle = "Sakura Guardians"
+
 ----------------------------------------------------------------
 -- 基本設定
 ----------------------------------------------------------------
 TDConfig.StartingGems = 500        -- 新玩家初始寶石
-TDConfig.StarterUnit = "WoodBlade" -- 新玩家送的角色
+-- 第一次進遊戲可以三選一的初始角色
+TDConfig.StarterChoices = { "WoodBlade", "Archer", "Brawler" }
+TDConfig.StarterInfo = {
+	WoodBlade = "⚔️ 近戰劍士：攻速穩定，單體傷害高",
+	Archer = "🏹 遠程射手：射程最遠，適合放在後排",
+	Brawler = "👊 範圍格鬥：一拳打一群，擅長清小怪",
+}
 TDConfig.MaxEquipped = 4           -- 隊伍最多幾個角色
 TDConfig.SummonCost1 = 50
 TDConfig.SummonCost10 = 450
@@ -76,7 +85,7 @@ TDConfig.Units = {
 		Attack = "Single", Effect = "Slash", EffectColor = Color3.fromRGB(200, 255, 170),
 		Cost = 220, Limit = 5, Damage = 5, Range = 11, Cooldown = 1.1,
 		Upgrades = { 150, 250, 400 },
-		Weapon = "Sword",
+		Weapon = "Spear",
 		Colors = { Hair = Color3.fromRGB(110, 70, 40), Outfit = Color3.fromRGB(120, 150, 90) },
 	},
 	PaperTalisman = {
@@ -108,7 +117,7 @@ TDConfig.Units = {
 		Attack = "Splash", Splash = 5, Effect = "Burst", EffectColor = Color3.fromRGB(255, 170, 80),
 		Cost = 400, Limit = 3, Damage = 7, Range = 10, Cooldown = 1.3,
 		Upgrades = { 250, 450, 700 },
-		Weapon = "None",
+		Weapon = "Fists",
 		Colors = { Hair = Color3.fromRGB(230, 120, 40), Outfit = Color3.fromRGB(30, 30, 30) },
 	},
 	FireMage = {
@@ -170,6 +179,30 @@ TDConfig.Units = {
 	},
 }
 
+----------------------------------------------------------------
+-- 角色外觀（TDModels 會依這裡生成模型）
+-- Hair: Short / Spiky / Long / Twintail / Ponytail / Bun
+-- Accessories: Headband / WitchHat / Horns / Crown / Halo / Mask / FoxEars / MerchantHat / Cape / Scarf
+-- Bottom: Pants / Skirt
+----------------------------------------------------------------
+TDConfig.Looks = {
+	BambooSpear    = { Hair = "Short",    Accessories = { "Headband" },            Bottom = "Pants", Eye = Color3.fromRGB(120, 80, 40),  Accent = Color3.fromRGB(90, 160, 70) },
+	PaperTalisman  = { Hair = "Bun",      Accessories = {},                        Bottom = "Skirt", Eye = Color3.fromRGB(230, 90, 160), Accent = Color3.fromRGB(230, 60, 90), Blush = true },
+	WoodBlade      = { Hair = "Spiky",    Accessories = { "Headband" },            Bottom = "Pants", Eye = Color3.fromRGB(60, 120, 230), Accent = Color3.fromRGB(220, 50, 50) },
+	Archer         = { Hair = "Ponytail", Accessories = {},                        Bottom = "Skirt", Eye = Color3.fromRGB(60, 170, 90),  Accent = Color3.fromRGB(60, 60, 80), Blush = true },
+	Brawler        = { Hair = "Spiky",    Accessories = { "Scarf" },               Bottom = "Pants", Eye = Color3.fromRGB(230, 120, 30), Accent = Color3.fromRGB(240, 240, 240) },
+	IceMiko        = { Hair = "Long",     Accessories = { "FoxEars" },             Bottom = "Skirt", Eye = Color3.fromRGB(90, 190, 255), Accent = Color3.fromRGB(255, 255, 255), Blush = true, Top = Color3.fromRGB(250, 250, 250) },
+	Merchant       = { Hair = "Short",    Accessories = { "MerchantHat" },         Bottom = "Pants", Eye = Color3.fromRGB(220, 170, 30), Accent = Color3.fromRGB(150, 100, 40) },
+	FireMage       = { Hair = "Long",     Accessories = { "WitchHat", "Cape" },    Bottom = "Skirt", Eye = Color3.fromRGB(255, 80, 40),  Accent = Color3.fromRGB(150, 25, 25), Blush = true },
+	ThunderSamurai = { Hair = "Bun",      Accessories = { "Headband", "Cape" },    Bottom = "Pants", Eye = Color3.fromRGB(255, 220, 60), Accent = Color3.fromRGB(255, 220, 60) },
+	ShadowSniper   = { Hair = "Short",    Accessories = { "Mask", "Scarf" },       Bottom = "Pants", Eye = Color3.fromRGB(170, 70, 255), Accent = Color3.fromRGB(90, 30, 140) },
+	SkyDragon      = { Hair = "Long",     Accessories = { "Horns", "Halo", "Cape" }, Bottom = "Skirt", Eye = Color3.fromRGB(60, 200, 255), Accent = Color3.fromRGB(80, 220, 255), Blush = true },
+	VoidEmpress    = { Hair = "Twintail", Accessories = { "Crown", "Cape" },       Bottom = "Skirt", Eye = Color3.fromRGB(255, 40, 200), Accent = Color3.fromRGB(20, 255, 200) },
+}
+for name, look in pairs(TDConfig.Looks) do
+	if TDConfig.Units[name] then TDConfig.Units[name].Look = look end
+end
+
 -- 依稀有度分組（抽卡用）
 TDConfig.UnitsByRarity = {}
 for name, def in pairs(TDConfig.Units) do
@@ -205,6 +238,72 @@ function TDConfig.GetWave(w)
 	if w == 15 then table.insert(groups, { "FinalBoss", 1, 1 }) end
 	local hpMult = 1 + (w - 1) * 0.15
 	return groups, hpMult
+end
+
+----------------------------------------------------------------
+-- 城鎮裝飾（房屋 / 櫻花樹 / 石燈籠），伺服器依這個清單蓋出來
+-- Rot：房屋正面朝向（0 = 朝 -Z）
+----------------------------------------------------------------
+TDConfig.Decor = {
+	-- 北側商店街（面向南）
+	{ Type = "House", X = -75, Z = -87, Rot = 180, Palette = 1 },
+	{ Type = "House", X = -50, Z = -87, Rot = 180, Palette = 2 },
+	{ Type = "House", X = -25, Z = -87, Rot = 180, Palette = 3 },
+	{ Type = "House", X = 0,   Z = -87, Rot = 180, Palette = 1 },
+	{ Type = "House", X = 25,  Z = -87, Rot = 180, Palette = 2 },
+	{ Type = "House", X = 50,  Z = -87, Rot = 180, Palette = 3 },
+	{ Type = "House", X = 75,  Z = -87, Rot = 180, Palette = 1 },
+	-- 東側（面向西）
+	{ Type = "House", X = 84, Z = 5,  Rot = 90, Palette = 2 },
+	{ Type = "House", X = 84, Z = 30, Rot = 90, Palette = 3 },
+	{ Type = "House", X = 84, Z = 55, Rot = 90, Palette = 1 },
+	{ Type = "House", X = 84, Z = 80, Rot = 90, Palette = 2 },
+	-- 南側（面向北）
+	{ Type = "House", X = -80, Z = 88, Rot = 0, Palette = 3 },
+	{ Type = "House", X = -55, Z = 88, Rot = 0, Palette = 1 },
+	{ Type = "House", X = -30, Z = 88, Rot = 0, Palette = 2 },
+	{ Type = "House", X = 30,  Z = 88, Rot = 0, Palette = 3 },
+	{ Type = "House", X = 55,  Z = 88, Rot = 0, Palette = 1 },
+	-- 櫻花樹
+	{ Type = "Sakura", X = -89, Z = 25 },
+	{ Type = "Sakura", X = -89, Z = 50 },
+	{ Type = "Sakura", X = -90, Z = 72 },
+	{ Type = "Sakura", X = -48, Z = 30 },
+	{ Type = "Sakura", X = 12,  Z = -45 },
+	{ Type = "Sakura", X = 25,  Z = 40 },
+	{ Type = "Sakura", X = 62,  Z = 20 },
+	{ Type = "Sakura", X = 65,  Z = -55 },
+}
+
+-- 每個路線轉角外側自動放一座石燈籠
+do
+	local wp = TDConfig.Waypoints
+	for i = 2, #wp - 1 do
+		for _, d in ipairs({ Vector3.new(7, 0, 7), Vector3.new(-7, 0, 7), Vector3.new(7, 0, -7), Vector3.new(-7, 0, -7) }) do
+			local p = wp[i] + d
+			local clear = true
+			for j = 1, #wp - 1 do
+				local a, b = wp[j], wp[j + 1]
+				local ab = b - a
+				local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+				if (p - (a + ab * t)).Magnitude < TDConfig.PathWidth / 2 + 2 then
+					clear = false
+					break
+				end
+			end
+			if clear then
+				table.insert(TDConfig.Decor, { Type = "Lantern", X = p.X, Z = p.Z })
+				break
+			end
+		end
+	end
+end
+
+-- 裝飾佔用的範圍（不能放角色）
+local BLOCK_RADIUS = { House = 9.5, Sakura = 3, Lantern = 1.6 }
+TDConfig.DecorBlockers = {}
+for _, d in ipairs(TDConfig.Decor) do
+	table.insert(TDConfig.DecorBlockers, { X = d.X, Z = d.Z, R = BLOCK_RADIUS[d.Type] or 2 })
 end
 
 ----------------------------------------------------------------
@@ -283,6 +382,11 @@ function TDConfig.CheckPlacement(pos, otherPositions)
 	end
 	if TDConfig.DistanceToPath(pos) < TDConfig.PathWidth / 2 + 2 then
 		return false, "不能放在道路上"
+	end
+	for _, b in ipairs(TDConfig.DecorBlockers) do
+		if Vector3.new(b.X - pos.X, 0, b.Z - pos.Z).Magnitude < b.R + 1.5 then
+			return false, "這裡有建築物"
+		end
 	end
 	for _, other in ipairs(otherPositions) do
 		local d = Vector3.new(other.X - pos.X, 0, other.Z - pos.Z).Magnitude

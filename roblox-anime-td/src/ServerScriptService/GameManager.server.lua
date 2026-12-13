@@ -7,7 +7,10 @@ local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 local DataStoreService = game:GetService("DataStoreService")
 
+local Lighting = game:GetService("Lighting")
+
 local Config = require(ReplicatedStorage:WaitForChild("TDConfig"))
+local TDModels = require(ReplicatedStorage:WaitForChild("TDModels"))
 local WP = Config.Waypoints
 
 ----------------------------------------------------------------
@@ -31,6 +34,8 @@ local SummonFn = makeRemote("RemoteFunction", "Summon")
 local EquipFn = makeRemote("RemoteFunction", "Equip")
 local GetProfileFn = makeRemote("RemoteFunction", "GetProfile")
 local StarUpFn = makeRemote("RemoteFunction", "StarUp")
+local ChooseStarterFn = makeRemote("RemoteFunction", "ChooseStarter")
+local Fx = makeRemote("RemoteEvent", "Fx") -- 特效 / 動作 / 橫幅，全部交給玩家端播放
 
 ----------------------------------------------------------------
 -- 遊戲狀態
@@ -80,11 +85,12 @@ local profiles = {}
 local function defaultProfile()
 	return {
 		Gems = Config.StartingGems,
-		Units = { [Config.StarterUnit] = 1 },
-		Equipped = { Config.StarterUnit },
-		UnitLevel = { [Config.StarterUnit] = 1 },
-		UnitXP = { [Config.StarterUnit] = 0 },
-		UnitStars = { [Config.StarterUnit] = 1 },
+		Units = {},
+		Equipped = {},
+		UnitLevel = {},
+		UnitXP = {},
+		UnitStars = {},
+		StarterChosen = false, -- 還沒選初始角色
 	}
 end
 
@@ -127,6 +133,8 @@ local function sanitize(data)
 		end
 	end
 	data.Equipped = equipped
+	-- 舊存檔已經有角色的，就當作選過初始角色了
+	data.StarterChosen = data.StarterChosen == true or next(data.Units) ~= nil
 	return data
 end
 
@@ -357,6 +365,25 @@ StarUpFn.OnServerInvoke = function(player, name)
 	return true, stars + 1
 end
 
+-- 初始角色三選一（每個帳號只能選一次）
+ChooseStarterFn.OnServerInvoke = function(player, name)
+	local data = profiles[player]
+	if not data then return false, "資料載入中，請稍候" end
+	if data.StarterChosen then return false, "你已經選過初始角色了" end
+	if typeof(name) ~= "string" or not table.find(Config.StarterChoices, name) then
+		return false, "無效的角色"
+	end
+	data.Units[name] = 1
+	data.UnitLevel[name] = 1
+	data.UnitXP[name] = 0
+	data.UnitStars[name] = 1
+	data.Equipped = { name }
+	data.StarterChosen = true
+	pushProfile(player)
+	saveProfile(player)
+	return true
+end
+
 GetProfileFn.OnServerInvoke = function(player)
 	local t = 0
 	while not profiles[player] and t < 15 do
@@ -381,9 +408,84 @@ local function makePart(props)
 	return p
 end
 
+local function setupLighting()
+	local function ensure(className)
+		local o = Lighting:FindFirstChildOfClass(className) or Instance.new(className)
+		o.Parent = Lighting
+		return o
+	end
+	Lighting.ClockTime = 16.3 -- 傍晚的暖色光
+	Lighting.Brightness = 2.2
+	Lighting.Ambient = Color3.fromRGB(90, 80, 105)
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 140, 165)
+	local atm = ensure("Atmosphere")
+	atm.Density = 0.28
+	atm.Haze = 1.2
+	atm.Glare = 0.3
+	atm.Color = Color3.fromRGB(255, 220, 230)
+	atm.Decay = Color3.fromRGB(150, 120, 175)
+	local bloom = ensure("BloomEffect")
+	bloom.Intensity = 0.5
+	bloom.Size = 30
+	bloom.Threshold = 1.6
+	local cc = ensure("ColorCorrectionEffect")
+	cc.Saturation = 0.15
+	cc.Contrast = 0.05
+	cc.TintColor = Color3.fromRGB(255, 246, 250)
+	local rays = ensure("SunRaysEffect")
+	rays.Intensity = 0.06
+end
+
+local function buildPortal(parent, center)
+	local model = Instance.new("Model")
+	model.Name = "Portal"
+	local radius, segments = 6.5, 18
+	for i = 1, segments do
+		local a = (i / segments) * math.pi * 2
+		local pos = center + Vector3.new(0, math.sin(a) * radius, math.cos(a) * radius)
+		local tangent = Vector3.new(0, math.cos(a), -math.sin(a))
+		makePart({
+			Size = Vector3.new(1, 1, 2.6),
+			CFrame = CFrame.lookAt(pos, pos + tangent),
+			Color = Color3.fromRGB(120, 40, 200),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CastShadow = false,
+			Parent = model,
+		})
+	end
+	local disc = makePart({
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.3, radius * 2 - 0.5, radius * 2 - 0.5),
+		CFrame = CFrame.new(center),
+		Color = Color3.fromRGB(40, 0, 70),
+		Material = Enum.Material.Neon,
+		Transparency = 0.35,
+		CanCollide = false,
+		CastShadow = false,
+		Parent = model,
+	})
+	local pe = Instance.new("ParticleEmitter")
+	pe.Color = ColorSequence.new(Color3.fromRGB(200, 120, 255))
+	pe.LightEmission = 1
+	pe.Rate = 20
+	pe.Lifetime = NumberRange.new(1, 2)
+	pe.Speed = NumberRange.new(1, 3)
+	pe.Size = NumberSequence.new(0.5, 0)
+	pe.SpreadAngle = Vector2.new(60, 60)
+	pe.Parent = disc
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(170, 80, 255)
+	light.Range = 18
+	light.Brightness = 3
+	light.Parent = disc
+	model.Parent = parent
+end
+
 local function buildMap()
 	local old = workspace:FindFirstChild("Baseplate")
 	if old then old:Destroy() end
+	setupLighting()
 
 	mapFolder = Instance.new("Folder")
 	mapFolder.Name = "TDMap"
@@ -393,7 +495,7 @@ local function buildMap()
 		Name = "Ground",
 		Size = Vector3.new(Config.MapSize, 1, Config.MapSize),
 		Position = Vector3.new(0, -0.5, 0),
-		Color = Color3.fromRGB(110, 190, 90),
+		Color = Color3.fromRGB(120, 200, 95),
 		Material = Enum.Material.Grass,
 		Parent = mapFolder,
 	})
@@ -407,25 +509,15 @@ local function buildMap()
 			Name = "Path",
 			Size = Vector3.new(Config.PathWidth, 0.2, len),
 			CFrame = CFrame.lookAt(mid, b) + Vector3.new(0, 0.1, 0),
-			Color = Color3.fromRGB(205, 175, 120),
-			Material = Enum.Material.Sand,
+			Color = Color3.fromRGB(175, 165, 150),
+			Material = Enum.Material.Cobblestone,
 			CanCollide = false,
 			Parent = mapFolder,
 		})
 	end
 
 	-- 起點傳送門
-	makePart({
-		Name = "Portal",
-		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(1, 12, 12),
-		CFrame = CFrame.new(WP[1] + Vector3.new(-3, 6, 0)) * CFrame.Angles(0, 0, 0),
-		Color = Color3.fromRGB(150, 50, 220),
-		Material = Enum.Material.Neon,
-		Transparency = 0.3,
-		CanCollide = false,
-		Parent = mapFolder,
-	})
+	buildPortal(mapFolder, WP[1] + Vector3.new(-3, 7, 0))
 
 	-- 終點基地（神社風）
 	local last = WP[#WP]
@@ -446,6 +538,14 @@ local function buildMap()
 		Material = Enum.Material.Neon,
 		Parent = baseFolder,
 	})
+
+	-- 城鎮裝飾（放在另一個資料夾，放置角色時的射線不會打到）
+	local decorFolder = Instance.new("Folder")
+	decorFolder.Name = "TDDecor"
+	decorFolder.Parent = workspace
+	for _, d in ipairs(Config.Decor) do
+		TDModels.BuildDecor(d, decorFolder)
+	end
 
 	-- 出生點
 	local spawn = Instance.new("SpawnLocation")
@@ -475,63 +575,16 @@ buildMap()
 ----------------------------------------------------------------
 -- 特效
 ----------------------------------------------------------------
-local function effectPart(props, life)
-	local p = makePart(props)
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Material = props.Material or Enum.Material.Neon
-	p.Parent = effectFolder
-	Debris:AddItem(p, life or 0.15)
-	return p
-end
-
-local function beamEffect(from, to, color, width)
-	local dist = (to - from).Magnitude
-	effectPart({
-		Size = Vector3.new(width, width, dist),
-		CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -dist / 2),
-		Color = color,
-	}, 0.12)
-end
-
 local function burstEffect(pos, radius, color)
-	effectPart({
-		Shape = Enum.PartType.Ball,
-		Size = Vector3.new(radius * 2, radius * 2, radius * 2),
-		Position = pos,
-		Color = color,
-		Transparency = 0.55,
-	}, 0.2)
-end
-
-local function slashEffect(pos, color)
-	local cf = CFrame.new(pos) * CFrame.Angles(0, math.random() * math.pi, math.rad(math.random(-40, 40)))
-	effectPart({ Size = Vector3.new(0.3, 0.3, 6), CFrame = cf, Color = color }, 0.12)
-	effectPart({ Size = Vector3.new(0.3, 0.3, 6), CFrame = cf * CFrame.Angles(0, math.rad(90), 0), Color = color }, 0.12)
-end
-
-local function lightningEffect(pos, radius, color)
-	local top = pos + Vector3.new(math.random(-3, 3), 40, math.random(-3, 3))
-	beamEffect(top, pos, color, 1.2)
-	burstEffect(pos, radius, color)
+	Fx:FireAllClients("Burst", pos, radius, color)
 end
 
 local function floatingText(pos, text, color)
-	local anchor = effectPart({ Size = Vector3.new(0.1, 0.1, 0.1), Position = pos, Transparency = 1 }, 1)
-	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.fromOffset(120, 40)
-	bb.AlwaysOnTop = true
-	bb.Parent = anchor
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Text = text
-	label.TextColor3 = color
-	label.TextStrokeTransparency = 0
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.Parent = bb
+	Fx:FireAllClients("Text", pos, text, color)
+end
+
+local function banner(text, kind)
+	Fx:FireAllClients("Banner", text, kind)
 end
 
 ----------------------------------------------------------------
@@ -550,22 +603,23 @@ local function spawnEnemy(name, hpMult)
 		CanCollide = false,
 	})
 
-	-- 眼睛（跟身體焊接）
+	body.CastShadow = false
+	body.CanQuery = false
+	body.CanTouch = false
+	-- 眼睛（跟身體一起用 BulkMoveTo 移動）
+	local extras = {}
 	for _, side in ipairs({ -1, 1 }) do
-		local eye = Instance.new("Part")
-		eye.Size = Vector3.new(s * 0.18, s * 0.28, 0.1)
-		eye.Color = def.Boss and Color3.fromRGB(255, 40, 40) or Color3.new(0, 0, 0)
-		eye.Material = Enum.Material.Neon
-		eye.CanCollide = false
-		eye.CanQuery = false
-		eye.Massless = true
-		eye.Anchored = false
-		eye.CFrame = body.CFrame * CFrame.new(side * s * 0.22, s * 0.12, -s / 2 - 0.05)
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = body
-		weld.Part1 = eye
-		weld.Parent = eye
+		local eye = makePart({
+			Size = Vector3.new(s * 0.18, s * 0.28, 0.1),
+			Color = def.Boss and Color3.fromRGB(255, 40, 40) or Color3.new(0, 0, 0),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+		})
 		eye.Parent = body
+		table.insert(extras, { part = eye, offset = CFrame.new(side * s * 0.22, s * 0.12, -s / 2 - 0.05) })
 	end
 
 	-- 血條
@@ -595,17 +649,21 @@ local function spawnEnemy(name, hpMult)
 		title.Font = Enum.Font.GothamBlack
 		title.TextScaled = true
 		title.Parent = bb
-		notifyAll("⚠️ BOSS 出現：" .. def.DisplayName)
+		banner("⚠️ BOSS 出現：" .. def.DisplayName, "Boss")
 	end
 
 	local start = WP[1] + Vector3.new(0, s / 2, 0)
 	body.CFrame = CFrame.lookAt(start, WP[2] + Vector3.new(0, s / 2, 0))
+	for _, x in ipairs(extras) do
+		x.part.CFrame = body.CFrame * x.offset
+	end
 	body.Parent = enemyFolder
 
 	table.insert(state.enemies, {
 		def = def,
 		part = body,
 		bar = fill,
+		extras = extras,
 		hp = hp,
 		maxHp = hp,
 		pos = start,
@@ -633,8 +691,12 @@ local function damageEnemy(e, dmg)
 	end
 end
 
+local movedParts, movedCFs = {}, {}
+
 local function updateEnemies(dt)
 	local now = os.clock()
+	table.clear(movedParts)
+	table.clear(movedCFs)
 	for i = #state.enemies, 1, -1 do
 		local e = state.enemies[i]
 		if e.dead then
@@ -664,16 +726,24 @@ local function updateEnemies(dt)
 			table.remove(state.enemies, i)
 		else
 			local goal = WP[e.target] + Vector3.new(0, e.yOff, 0)
-			e.part.CFrame = CFrame.lookAt(e.pos, goal)
+			local cf = CFrame.lookAt(e.pos, goal)
+			table.insert(movedParts, e.part)
+			table.insert(movedCFs, cf)
+			for _, x in ipairs(e.extras) do
+				table.insert(movedParts, x.part)
+				table.insert(movedCFs, cf * x.offset)
+			end
 		end
+	end
+	-- 一次移動所有敵人，比一個一個設定 CFrame 省效能
+	if #movedParts > 0 then
+		workspace:BulkMoveTo(movedParts, movedCFs, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 
 ----------------------------------------------------------------
 -- 角色模型（原創 Q 版造型）
 ----------------------------------------------------------------
-local SKIN = Color3.fromRGB(255, 220, 190)
-
 local function updateTag(model)
 	local name = model:GetAttribute("UnitName")
 	local level = model:GetAttribute("Level")
@@ -692,82 +762,7 @@ end
 local function buildUnitModel(name, pos, owner)
 	local def = Config.Units[name]
 	local rar = Config.Rarities[def.Rarity]
-	local model = Instance.new("Model")
-	model.Name = name
-	local root = CFrame.new(pos)
-
-	local function part(size, offset, color, extra)
-		local p = makePart({
-			Size = size,
-			CFrame = root * offset,
-			Color = color,
-			Material = Enum.Material.SmoothPlastic,
-			CanCollide = false,
-		})
-		if extra then
-			for k, v in pairs(extra) do p[k] = v end
-		end
-		p.Parent = model
-		return p
-	end
-
-	-- 稀有度光圈底座
-	part(Vector3.new(0.3, 4.5, 4.5), CFrame.new(0, 0.15, 0) * CFrame.Angles(0, 0, math.rad(90)), rar.Color,
-		{ Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon, Transparency = 0.35, Name = "Platform" })
-
-	local outfit, hair = def.Colors.Outfit, def.Colors.Hair
-	-- 腿
-	part(Vector3.new(0.6, 1.2, 0.6), CFrame.new(-0.35, 0.9, 0), outfit)
-	part(Vector3.new(0.6, 1.2, 0.6), CFrame.new(0.35, 0.9, 0), outfit)
-	-- 身體
-	part(Vector3.new(1.6, 1.4, 0.9), CFrame.new(0, 2.2, 0), outfit, { Name = "Torso" })
-	-- 手
-	part(Vector3.new(0.5, 1.3, 0.5), CFrame.new(-1.05, 2.2, 0), SKIN)
-	part(Vector3.new(0.5, 1.3, 0.5), CFrame.new(1.05, 2.2, 0), SKIN)
-	-- 大頭（Q 版）
-	part(Vector3.new(1.9, 1.8, 1.8), CFrame.new(0, 3.85, 0), SKIN, { Name = "Head" })
-	-- 頭髮
-	part(Vector3.new(2.1, 0.7, 2.0), CFrame.new(0, 4.85, 0.05), hair)
-	part(Vector3.new(2.1, 1.6, 0.5), CFrame.new(0, 4.1, 0.85), hair)
-	part(Vector3.new(0.4, 0.9, 0.5), CFrame.new(0.7, 5.3, -0.2) * CFrame.Angles(0, 0, math.rad(-25)), hair) -- 呆毛
-	-- 大眼睛
-	for _, x in ipairs({ -0.45, 0.45 }) do
-		part(Vector3.new(0.38, 0.55, 0.1), CFrame.new(x, 3.85, -0.92), Color3.fromRGB(30, 30, 40))
-		part(Vector3.new(0.14, 0.14, 0.05), CFrame.new(x + 0.08, 3.98, -0.98), Color3.new(1, 1, 1),
-			{ Material = Enum.Material.Neon })
-	end
-
-	-- 武器
-	if def.Weapon == "Sword" then
-		part(Vector3.new(0.2, 0.25, 3.6), CFrame.new(1.05, 1.6, -1.6), Color3.fromRGB(220, 230, 240),
-			{ Material = Enum.Material.Metal })
-	elseif def.Weapon == "Bow" then
-		part(Vector3.new(0.2, 3.2, 0.25), CFrame.new(-1.05, 2.2, -0.6), Color3.fromRGB(120, 80, 40))
-	elseif def.Weapon == "Staff" then
-		part(Vector3.new(0.25, 4, 0.25), CFrame.new(1.3, 2.4, -0.3), Color3.fromRGB(110, 70, 40))
-		part(Vector3.new(0.8, 0.8, 0.8), CFrame.new(1.3, 4.6, -0.3), def.EffectColor or rar.Color,
-			{ Shape = Enum.PartType.Ball, Material = Enum.Material.Neon })
-	end
-
-	-- 高稀有度光效
-	local platform = model:FindFirstChild("Platform")
-	if Config.HighRarity[def.Rarity] then
-		local light = Instance.new("PointLight")
-		light.Color = rar.Color
-		light.Range = 12
-		light.Brightness = 2
-		light.Parent = platform
-	end
-	if def.Rarity == "Mythic" or def.Rarity == "Secret" then
-		local pe = Instance.new("ParticleEmitter")
-		pe.Color = ColorSequence.new(rar.Color)
-		pe.LightEmission = 1
-		pe.Rate = 15
-		pe.Lifetime = NumberRange.new(1, 1.5)
-		pe.Speed = NumberRange.new(2, 4)
-		pe.Size = NumberSequence.new(0.4, 0)
-		pe.Parent = platform
-	end
+	local model = TDModels.BuildUnit(name, CFrame.new(pos))
 
 	-- 名牌
 	local head = model:FindFirstChild("Head")
@@ -787,7 +782,6 @@ local function buildUnitModel(name, pos, owner)
 	label.TextScaled = true
 	label.Parent = bb
 
-	model.WorldPivot = root
 	model:SetAttribute("UnitName", name)
 	model:SetAttribute("Owner", owner.UserId)
 	model:SetAttribute("Level", 1)
@@ -937,22 +931,10 @@ end
 local function attack(u, target)
 	local s = u.stats
 	local def = u.def
-	local from = u.position + Vector3.new(0, 3, 0)
 	local hitPos = target.pos
 
-	-- 轉身面向敵人
-	u.model:PivotTo(CFrame.lookAt(u.position, Vector3.new(hitPos.X, 0, hitPos.Z)))
-
-	if def.Effect == "Slash" then
-		slashEffect(hitPos, def.EffectColor)
-	elseif def.Effect == "Beam" then
-		beamEffect(from, hitPos, def.EffectColor, 0.35)
-	elseif def.Effect == "Burst" then
-		beamEffect(from, hitPos, def.EffectColor, 0.5)
-		burstEffect(hitPos, s.Splash or 3, def.EffectColor)
-	elseif def.Effect == "Lightning" then
-		lightningEffect(hitPos, s.Splash or 3, def.EffectColor)
-	end
+	-- 轉身、出招動作、特效都由玩家端播放（伺服器只送一個事件）
+	Fx:FireAllClients("Attack", u.model, def.Effect, hitPos, def.EffectColor, s.Splash or 3)
 
 	if def.Attack == "Splash" then
 		local targets = {}
@@ -1090,6 +1072,7 @@ while true do
 
 	if won then
 		setStatus(("🎉 勝利！所有玩家獲得 %d 寶石"):format(Config.WinGems))
+		banner("🎉 勝利！", "Victory")
 		for _, p in ipairs(Players:GetPlayers()) do
 			local data = profiles[p]
 			if data then
@@ -1102,6 +1085,7 @@ while true do
 		end
 	else
 		setStatus("💀 基地被攻破了…遊戲即將重新開始")
+		banner("💀 基地失守", "Defeat")
 		for _, p in ipairs(Players:GetPlayers()) do
 			saveProfile(p)
 		end

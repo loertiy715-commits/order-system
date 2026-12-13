@@ -4,16 +4,52 @@
 
 ## 安裝到 Roblox Studio（複製貼上）
 
-1. 開 Roblox Studio，用 **Baseplate** 範本建立新遊戲（腳本會自動刪掉原本的 Baseplate 並生成地圖）。
-2. 在 **ReplicatedStorage** 新增一個 **ModuleScript**，命名為 `TDConfig`，貼上 `src/ReplicatedStorage/TDConfig.lua`。
-3. 在 **ServerScriptService** 新增一個 **Script**，命名為 `GameManager`，貼上 `src/ServerScriptService/GameManager.server.lua`。
-4. 在 **StarterPlayer > StarterPlayerScripts** 新增一個 **LocalScript**，命名為 `TDClient`，貼上 `src/StarterPlayerScripts/TDClient.client.lua`。
+1. 開 Roblox Studio，用 **Baseplate** 範本建立新遊戲（腳本會自動刪掉原本的 Baseplate，生成整座小鎮）。
+2. 在 **ReplicatedStorage** 新增兩個 **ModuleScript**：
+   - `TDConfig` ← 貼上 `src/ReplicatedStorage/TDConfig.lua`
+   - `TDModels` ← 貼上 `src/ReplicatedStorage/TDModels.lua`
+3. 在 **ServerScriptService** 新增一個 **Script**，命名 `GameManager`，貼上 `src/ServerScriptService/GameManager.server.lua`。
+4. 在 **StarterPlayer > StarterPlayerScripts** 新增三個 **LocalScript**：
+   - `TDClient` ← `src/StarterPlayerScripts/TDClient.client.lua`（介面、召喚、隊伍、放置）
+   - `TDFx` ← `src/StarterPlayerScripts/TDFx.client.lua`（角色動作、攻擊特效、橫幅）
+   - `TDIntro` ← `src/StarterPlayerScripts/TDIntro.client.lua`（開場動畫、初始選角）
 5. 按 **Play** 測試。
 
+> 名稱要完全一樣（大小寫也要一樣），腳本之間是用名字互相找的。
+>
 > 存檔：要先發布遊戲（File > Publish to Roblox），並在 Game Settings > Security 開啟
-> **Enable Studio Access to API Services**，Studio 中才能保存寶石和角色。沒開也能玩，只是不會存檔。
+> **Enable Studio Access to API Services**，Studio 中才能保存。沒開也能玩，只是不會存檔。
 
 用 Rojo 的話：`rojo serve` 即可（已附 `default.project.json`）。
+
+## 開場流程
+
+1. **開場動畫**：鏡頭依序飛過傳送門 → 道路 → 南側街道 → 終點神社，最後俯瞰整座小鎮並出現遊戲標題（可按「跳過」）。
+2. **初始角色三選一**（每個帳號只出現一次）：
+   - ⚔️ 木刀少年・小翔（近戰劍士）
+   - 🏹 弓道少女・小葵（遠程射手）
+   - 👊 鐵拳番長・剛（範圍格鬥）
+3. 進入遊戲。
+
+遊戲名稱可在 `TDConfig.GameTitle` / `GameSubtitle` 修改；初始角色在 `TDConfig.StarterChoices`。
+
+## 人物模型
+
+- 全部用 Part 拼成的原創 Q 版角色，每個角色有不同的**髮型、配件、眼睛顏色、服裝、武器**。
+- 有骨架（Motor6D），會播放**待機呼吸**和**攻擊動作**（劍揮砍、弓拉弓、法杖施法、拳頭連打）。
+- 外觀在 `TDConfig.Looks` 修改：
+  - `Hair`：Short / Spiky / Long / Twintail / Ponytail / Bun
+  - `Accessories`：Headband / WitchHat / Horns / Crown / Halo / Mask / FoxEars / MerchantHat / Cape / Scarf
+  - `Bottom`：Pants / Skirt；`Eye`、`Accent`、`Blush`、`Top`
+
+## 城鎮與效能
+
+- 日式動漫小鎮：商店街房屋、櫻花樹（花瓣飄落）、路口石燈籠、紫色傳送門、傍晚暖色光、Bloom 與調色。
+- 裝飾位置在 `TDConfig.Decor`，建築物周圍不能放角色。
+- 效能優化：
+  - 角色動作、攻擊特效、傷害數字都改在**玩家端**播放，伺服器只送一個事件，不再產生大量特效零件。
+  - 敵人改用 `BulkMoveTo` 一次移動。
+  - 離鏡頭太遠的角色不播動作、不畫特效；小零件關閉陰影與碰撞檢測。
 
 ## 操作
 
@@ -28,7 +64,7 @@
 
 ## 玩法
 
-- 新玩家有 **500 寶石** 和一個「木刀少年・小翔」。
+- 新玩家有 **500 寶石**，並可從三個初始角色中選一個。
 - 召喚 x1 = 50 寶石，x10 = 450 寶石。機率：普通 50% / 稀有 38% / 傳奇 10% / 神話 1.8% / 神秘 0.2%。
 - 每清一波 +10 寶石，通關 +150 寶石。
 - 共 15 波，第 5、10、15 波有 BOSS。敵人走到基地會扣基地血量，歸零就輸。

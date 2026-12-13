@@ -3,14 +3,17 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "TDConfig": { "$path": "src/ReplicatedStorage/TDConfig.lua" }
+      "TDConfig": { "$path": "src/ReplicatedStorage/TDConfig.lua" },
+      "TDModels": { "$path": "src/ReplicatedStorage/TDModels.lua" }
     },
     "ServerScriptService": {
       "GameManager": { "$path": "src/ServerScriptService/GameManager.server.lua" }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "TDClient": { "$path": "src/StarterPlayerScripts/TDClient.client.lua" }
+        "TDClient": { "$path": "src/StarterPlayerScripts/TDClient.client.lua" },
+        "TDFx": { "$path": "src/StarterPlayerScripts/TDFx.client.lua" },
+        "TDIntro": { "$path": "src/StarterPlayerScripts/TDIntro.client.lua" }
       }
     }
   }

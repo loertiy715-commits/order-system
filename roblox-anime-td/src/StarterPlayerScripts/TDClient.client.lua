@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 local Config = require(ReplicatedStorage:WaitForChild("TDConfig"))
+local TDModels = require(ReplicatedStorage:WaitForChild("TDModels"))
 local remotes = ReplicatedStorage:WaitForChild("TDRemotes")
 local UnitAction = remotes:WaitForChild("UnitAction")
 local Notify = remotes:WaitForChild("Notify")
@@ -296,8 +297,17 @@ local function doSummon(count)
 		local card = new("Frame", { BackgroundColor3 = rar.Color, BackgroundTransparency = 0.6, LayoutOrder = i, ZIndex = 12 }, resultsFrame)
 		corner(card, 10)
 		stroke(card, rar.Color, 3)
-		label(card, { Size = UDim2.new(1, -8, 0, 24), Position = UDim2.new(0, 4, 0, 6), Text = rar.DisplayName, TextColor3 = rar.Color, ZIndex = 13 })
-		label(card, { Size = UDim2.new(1, -8, 0, 60), Position = UDim2.new(0, 4, 0, 36), Text = def.DisplayName, ZIndex = 13 })
+		-- 3D 角色頭像
+		local vp = new("ViewportFrame", {
+			Size = UDim2.new(1, -8, 0, 62), Position = UDim2.new(0, 4, 0, 4),
+			BackgroundTransparency = 1, Ambient = Color3.fromRGB(190, 180, 200),
+			LightDirection = Vector3.new(-0.5, -1, 0.6), ZIndex = 13,
+		}, card)
+		local vpCam = new("Camera", { FieldOfView = 35, CFrame = CFrame.lookAt(Vector3.new(1.5, 4, -6), Vector3.new(0, 3.4, 0)) }, vp)
+		vp.CurrentCamera = vpCam
+		TDModels.BuildUnit(name, CFrame.new(), { Static = true }).Parent = vp
+		label(card, { Size = UDim2.new(1, -8, 0, 16), Position = UDim2.new(0, 4, 0, 66), Text = rar.DisplayName, TextColor3 = rar.Color, ZIndex = 13 })
+		label(card, { Size = UDim2.new(1, -8, 0, 24), Position = UDim2.new(0, 4, 0, 82), Text = def.DisplayName, ZIndex = 13 })
 		-- 彈出動畫
 		local sizeConstraint = new("UIScale", { Scale = 0 }, card)
 		task.delay(i * 0.08, function()
@@ -484,13 +494,8 @@ selectUnit = function(name)
 	selectedUnit = name
 	if name then
 		local def = Config.Units[name]
-		ghost = Instance.new("Part")
-		ghost.Size = Vector3.new(2, 5, 2)
-		ghost.Anchored = true
-		ghost.CanCollide = false
-		ghost.CanQuery = false
-		ghost.Transparency = 0.4
-		ghost.Material = Enum.Material.ForceField
+		-- 用真正的角色模型做半透明預覽
+		ghost = TDModels.BuildUnit(name, CFrame.new(0, -50, 0), { Ghost = true })
 		ghost.Parent = workspace
 		ghostRing = makeRangeRing(math.max(def.Range, 2), rarityColor(name))
 		showToast("點擊地面放置「" .. def.DisplayName .. "」（右鍵 / Q 取消）")
@@ -521,8 +526,9 @@ RunService.RenderStepped:Connect(function()
 		ghostPos = hit.Position
 		ghostValid = Config.CheckPlacement(ghostPos, otherUnitPositions())
 		local color = ghostValid and Color3.fromRGB(80, 255, 120) or Color3.fromRGB(255, 70, 70)
-		ghost.CFrame = CFrame.new(ghostPos.X, 2.5, ghostPos.Z)
-		ghost.Color = color
+		ghost:PivotTo(CFrame.new(ghostPos.X, 0, ghostPos.Z))
+		local platform = ghost:FindFirstChild("Platform")
+		if platform then platform.Color = color end
 		ghostRing.CFrame = ringCFrame(ghostPos)
 		ghostRing.Color = color
 	end
