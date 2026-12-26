@@ -13,1004 +13,1499 @@ const db = firebase.database();
 
 const uiTexts = {
     zh: {
-        selectLang: "請選擇語言 / Select Language",
-        adminLogin: "⚙️ 管理員登入",
-        backLang: "⬅️ 返回語言選擇",
-        cartBtn: "🛒 購物車",
-        backMenu: "⬅️ 繼續點餐",
-        cartTitle: "購物車 (訂單明細)",
-        tableLbl: "請輸入桌號：",
+        htmlLang: "zh-TW",
+        backLang: "‹ 選擇語言",
+        selectTable: "請選擇桌號",
+        confirmTable: "確認並開始點餐",
+        backTable: "‹ 重新選擇桌號",
+        backTableShort: "‹ 換桌",
+        tableLbl: "桌號",
+        inside: "內",
+        outside: "外",
+        cartBtn: "購物車",
+        backMenu: "‹ 繼續點餐",
+        cartTitle: "購物車",
         checkoutBtn: "送出訂單",
-        logoutAdmin: "⬅️ 登出並返回首頁",
-        clearOrders: "🗑️ 清空未結帳訂單",
-        adminTitle: "管理員後台",
-        addMenuTitle: "➕ 新增 / 編輯餐點",
-        manageMenuTitle: "📝 管理現有菜單 (編輯與刪除)",
-        salesChartTitle: "📊 銷售數量統計",
-        orderListTitle: "📝 進行中訂單 (收銀與加點)",
-        allCategory: "全部餐點",
-        qtyText: "數量:",
-        addCartBtn: "➕ 加入購物車",
+        sending: "送出中…",
+        allCategory: "全部",
+        otherCategory: "其他",
+        emptyCategory: "這個分類目前沒有餐點",
+        loadingMenu: "菜單載入中…",
+        add: "加入購物車",
+        remove: "減少一份",
+        viewDish: "查看餐點",
+        close: "關閉",
+        added: "已加入：{name}",
+        promo: "特別酒類 3 瓶 $200 折抵",
         totalText: "總計",
-        emptyCart: "購物車是空的喔！",
-        requireTable: "請選擇桌號！",
-        orderSuccess: "訂單已送出！老闆已經收到通知囉！",
-        submittedBtn: "📜 已點紀錄",
-        submittedTitle: "已送出的餐點 (無法更改)",
-        noSubmitted: "目前沒有已送出的餐點喔！"
+        emptyCart: "購物車是空的，先去菜單選幾道菜吧。",
+        requireTable: "請先選擇桌號",
+        orderSuccess: "訂單已送出，餐點準備中！",
+        sendFailed: "訂單沒有送出，請再試一次或告知店員。",
+        offline: "網路已中斷，正在重新連線…",
+        submittedBtn: "📜 已點餐點",
+        submittedTitle: "已送出的餐點",
+        submittedNote: "已送出的餐點無法修改，需要調整請告知店員。",
+        noSubmitted: "目前還沒有送出的餐點。",
+        firstOrder: "首次點餐",
+        addOn: "加點"
     },
     en: {
-        selectLang: "Select Language",
-        adminLogin: "⚙️ Admin Login",
-        backLang: "⬅️ Back",
-        cartBtn: "🛒 Cart",
-        backMenu: "⬅️ Continue",
-        cartTitle: "Cart (Order Details)",
-        tableLbl: "Table No:",
-        checkoutBtn: "Submit Order",
-        logoutAdmin: "⬅️ Logout & Home",
-        clearOrders: "🗑️ Clear Unpaid",
-        adminTitle: "Admin Dashboard",
-        addMenuTitle: "➕ Add / Edit Dish",
-        manageMenuTitle: "📝 Manage Menu (Edit & Delete)",
-        salesChartTitle: "📊 Sales Statistics",
-        orderListTitle: "📝 Active Orders",
-        allCategory: "All Dishes",
-        qtyText: "Qty:",
-        addCartBtn: "➕ Add to Cart",
+        htmlLang: "en",
+        backLang: "‹ Language",
+        selectTable: "Choose your table",
+        confirmTable: "Start ordering",
+        backTable: "‹ Change table",
+        backTableShort: "‹ Table",
+        tableLbl: "Table",
+        inside: "inside",
+        outside: "outside",
+        cartBtn: "Cart",
+        backMenu: "‹ Back to menu",
+        cartTitle: "Your cart",
+        checkoutBtn: "Send order",
+        sending: "Sending…",
+        allCategory: "All",
+        otherCategory: "Other",
+        emptyCategory: "No dishes in this category right now",
+        loadingMenu: "Loading the menu…",
+        add: "Add to cart",
+        remove: "Remove one",
+        viewDish: "View dish",
+        close: "Close",
+        added: "Added: {name}",
+        promo: "Special liquor, 3 for $200",
         totalText: "Total",
-        emptyCart: "Cart is empty!",
-        requireTable: "Please enter your table number!",
-        orderSuccess: "Order submitted! Boss notified!",
-        submittedBtn: "📜 Ordered Items",
-        submittedTitle: "Submitted Orders (Read-only)",
-        noSubmitted: "No submitted orders yet!"
+        emptyCart: "Your cart is empty. Pick something from the menu.",
+        requireTable: "Please choose your table first",
+        orderSuccess: "Order sent! We're preparing your food.",
+        sendFailed: "Your order was not sent. Try again or tell our staff.",
+        offline: "No connection. Reconnecting…",
+        submittedBtn: "📜 My orders",
+        submittedTitle: "Your orders",
+        submittedNote: "Sent orders can't be changed here. Please ask our staff.",
+        noSubmitted: "You haven't sent an order yet.",
+        firstOrder: "First order",
+        addOn: "Added"
     },
     jp: {
-        selectLang: "言語を選択してください / Select Language",
-        adminLogin: "⚙️ 管理者ログイン",
-        backLang: "⬅️ 戻る",
-        cartBtn: "🛒 カート",
-        backMenu: "⬅️ 注文続行",
-        cartTitle: "カート (注文詳細)",
-        tableLbl: "テーブル番号:",
-        checkoutBtn: "注文を送信",
-        logoutAdmin: "⬅️ ログアウト",
-        clearOrders: "🗑️ 未会計をクリア",
-        adminTitle: "管理者画面",
-        addMenuTitle: "➕ 新規追加 / 編集",
-        manageMenuTitle: "📝 メニュー管理 (編集・削除)",
-        salesChartTitle: "📊 売上統計",
-        orderListTitle: "📝 進行中の注文",
+        htmlLang: "ja",
+        backLang: "‹ 言語選択",
+        selectTable: "テーブル番号を選んでください",
+        confirmTable: "注文を始める",
+        backTable: "‹ テーブルを変更",
+        backTableShort: "‹ 席変更",
+        tableLbl: "テーブル",
+        inside: "店内側",
+        outside: "外側",
+        cartBtn: "カート",
+        backMenu: "‹ メニューに戻る",
+        cartTitle: "カート",
+        checkoutBtn: "注文する",
+        sending: "送信中…",
         allCategory: "すべて",
-        qtyText: "数量:",
-        addCartBtn: "🛒 カートに追加",
+        otherCategory: "その他",
+        emptyCategory: "このカテゴリーの料理は現在ありません",
+        loadingMenu: "メニューを読み込んでいます…",
+        add: "カートに追加",
+        remove: "1つ減らす",
+        viewDish: "料理を見る",
+        close: "閉じる",
+        added: "追加しました：{name}",
+        promo: "特別酒 3本 $200 割引",
         totalText: "合計",
-        emptyCart: "カートは空です！",
-        requireTable: "テーブルを選択してください！",
-        orderSent: "注文を送信しました！",
+        emptyCart: "カートは空です。メニューから料理をお選びください。",
+        requireTable: "先にテーブル番号を選んでください",
+        orderSuccess: "ご注文を承りました。お料理をご用意します。",
+        sendFailed: "注文を送信できませんでした。もう一度お試しいただくか、スタッフにお声がけください。",
+        offline: "接続が切れました。再接続しています…",
         submittedBtn: "📜 注文履歴",
-        submittedTitle: "送信済みの注文 (変更不可)",
-        noSubmitted: "まだ注文がありません！"
+        submittedTitle: "注文済みの料理",
+        submittedNote: "注文後の変更はできません。変更はスタッフにお声がけください。",
+        noSubmitted: "まだ注文がありません。",
+        firstOrder: "最初の注文",
+        addOn: "追加注文"
     },
     kr: {
-        selectLang: "언어 선택 / Select Language",
-        adminLogin: "⚙️ 관리자 로그인",
-        backLang: "⬅️ 뒤로",
-        cartBtn: "🛒 장바구니",
-        backMenu: "⬅️ 계속 주문",
-        cartTitle: "장바구니 (주문 상세)",
-        tableLbl: "테이블 번호:",
+        htmlLang: "ko",
+        backLang: "‹ 언어 선택",
+        selectTable: "테이블 번호를 선택하세요",
+        confirmTable: "주문 시작",
+        backTable: "‹ 테이블 변경",
+        backTableShort: "‹ 테이블",
+        tableLbl: "테이블",
+        inside: "안쪽",
+        outside: "바깥쪽",
+        cartBtn: "장바구니",
+        backMenu: "‹ 메뉴로 돌아가기",
+        cartTitle: "장바구니",
         checkoutBtn: "주문하기",
-        logoutAdmin: "⬅️ 로그아웃",
-        clearOrders: "🗑️ 미결제 삭제",
-        adminTitle: "관리자 대시보드",
-        addMenuTitle: "➕ 메뉴 추가 / 수정",
-        manageMenuTitle: "📝 메뉴 관리 (수정 및 삭제)",
-        salesChartTitle: "📊 판매 통계",
-        orderListTitle: "📝 진행 중인 주문",
-        allCategory: "전체 메뉴",
-        qtyText: "수량:",
-        addCartBtn: "➕ 장바구니 담기",
+        sending: "전송 중…",
+        allCategory: "전체",
+        otherCategory: "기타",
+        emptyCategory: "현재 이 카테고리에 메뉴가 없습니다",
+        loadingMenu: "메뉴를 불러오는 중…",
+        add: "장바구니에 담기",
+        remove: "하나 빼기",
+        viewDish: "메뉴 보기",
+        close: "닫기",
+        added: "담았습니다: {name}",
+        promo: "특별 주류 3병 $200 할인",
         totalText: "합계",
-        emptyCart: "장바구니가 비어 있습니다!",
-        requireTable: "테이블을 선택해주세요!",
-        orderSent: "주문이 완료되었습니다!",
+        emptyCart: "장바구니가 비어 있습니다. 메뉴에서 골라 주세요.",
+        requireTable: "먼저 테이블 번호를 선택해 주세요",
+        orderSuccess: "주문이 접수되었습니다. 음식을 준비하겠습니다.",
+        sendFailed: "주문이 전송되지 않았습니다. 다시 시도하거나 직원에게 말씀해 주세요.",
+        offline: "연결이 끊겼습니다. 다시 연결하는 중…",
         submittedBtn: "📜 주문 내역",
-        submittedTitle: "제출된 주문 (변경 불가)",
-        noSubmitted: "아직 제출된 주문이 없습니다!"
+        submittedTitle: "주문한 메뉴",
+        submittedNote: "전송된 주문은 변경할 수 없습니다. 직원에게 말씀해 주세요.",
+        noSubmitted: "아직 주문한 메뉴가 없습니다.",
+        firstOrder: "첫 주문",
+        addOn: "추가 주문"
     }
 };
 
 const categoriesMap = {
-    "涼拌": { zh: "涼拌", en: "Cold Dishes", jp: "冷菜", kr: "냉채" },
-    "生鮮": { zh: "生鮮", en: "Fresh Seafood", jp: "生鮮・刺身", kr: "생선회/신선" },
+    "涼拌": { zh: "涼拌", en: "Cold Dishes", jp: "和え物・冷菜", kr: "냉채·무침" },
+    "生鮮": { zh: "生鮮", en: "Fresh Seafood", jp: "鮮魚・刺身", kr: "회·생해산물" },
     "燒烤": { zh: "燒烤", en: "Grilled", jp: "焼き物", kr: "구이" },
-    "熱炒": { zh: "熱炒", en: "Stir-fry", jp: "炒め物", kr: "볶음" },
-    "火鍋": { zh: "火鍋", en: "Hot Pot", jp: "火鍋", kr: "훠궈/전골" },
-    "蒜酥": { zh: "蒜酥", en: "Garlic Crisp", jp: "ガーリック揚げ", kr: "마늘튀김" },
-    "三杯煲仔": { zh: "三杯煲仔", en: "Three-Cup & Claypot", jp: "三杯・土鍋煮込み", kr: "싼베이/뚝배기" },
-    "鐵板": { zh: "鐵板", en: "Teppanyaki", jp: "鉄板焼き", kr: "철판요리" }
+    "熱炒": { zh: "熱炒", en: "Stir-fried", jp: "炒め物", kr: "볶음" },
+    "火鍋": { zh: "火鍋", en: "Hot Pot", jp: "鍋料理", kr: "전골·훠궈" },
+    "蒜酥": { zh: "蒜酥", en: "Crispy Garlic", jp: "揚げニンニク和え", kr: "마늘 후레이크" },
+    "三杯煲仔": { zh: "三杯煲仔", en: "Three-Cup & Clay Pot", jp: "三杯煮・土鍋", kr: "싼베이·뚝배기" },
+    "鐵板": { zh: "鐵板", en: "Sizzling Plate", jp: "鉄板料理", kr: "철판 요리" }
 };
 
+const extraItems = {
+    "烤海魚": { en: "Grilled Sea Fish", jp: "海魚の塩焼き", kr: "바다생선구이" },
+    "清蒸海魚": { en: "Steamed Sea Fish", jp: "海魚の姿蒸し", kr: "바다생선찜" },
+    "飲料/啤酒 ($50)": { en: "Soft Drink / Beer ($50)", jp: "ソフトドリンク／ビール ($50)", kr: "음료/맥주 ($50)" },
+    "啤酒 ($80)": { en: "Beer ($80)", jp: "ビール ($80)", kr: "맥주 ($80)" },
+    "一般啤酒 ($90)": { en: "Regular Beer ($90)", jp: "ビール（レギュラー） ($90)", kr: "일반 맥주 ($90)" },
+    "飲料 ($100)": { en: "Soft Drink ($100)", jp: "ソフトドリンク ($100)", kr: "음료 ($100)" },
+    "啤酒 ($100)": { en: "Beer ($100)", jp: "ビール ($100)", kr: "맥주 ($100)" },
+    "特別酒類 (促銷3瓶200)": { en: "Special Liquor (3 for $200)", jp: "特別酒（3本 $200）", kr: "특별 주류 (3병 $200)" },
+    "啤酒 ($110)": { en: "Beer ($110)", jp: "ビール ($110)", kr: "맥주 ($110)" },
+    "啤酒 ($120)": { en: "Beer ($120)", jp: "ビール ($120)", kr: "맥주 ($120)" },
+    "高級酒類 ($250)": { en: "Premium Liquor ($250)", jp: "高級酒 ($250)", kr: "고급 주류 ($250)" }
+};
+
+const beverages = [
+    [50, "飲料/啤酒 ($50)", "🥤 飲料/啤酒 ($50)"],
+    [80, "啤酒 ($80)", "🍺 啤酒 ($80)"],
+    [90, "一般啤酒 ($90)", "🍺 一般啤酒 ($90)"],
+    [100, "飲料 ($100)", "🍹 飲料 ($100)"],
+    [100, "啤酒 ($100)", "🍺 啤酒 ($100)"],
+    [100, "特別酒類 (促銷3瓶200)", "🍾 特別酒類 ($100 / 3瓶200)"],
+    [110, "啤酒 ($110)", "🍺 啤酒 ($110)"],
+    [120, "啤酒 ($120)", "🍺 啤酒 ($120)"],
+    [250, "高級酒類 ($250)", "🍷 高級酒類 ($250)"]
+];
+
+const tables = ["1", "2", "3", "4-1", "4-2", "4外", "5", "6-1", "6-2", "7", "8", "10", "11", "15", "16外", "16內"];
+const MENU_RANGES = [["0", "7"], ["8", "19"], ["20", "39"], ["40", null]];
+const LANGS = ["en", "jp", "kr"];
+const LEDGER_PAGE = 30;
+const SESSION_HOURS = 3;
+
+let menuParts = MENU_RANGES.map(() => null);
 let menuData = [];
 let savedOrders = [];
-let ledgerData = []; 
-let currentLang = 'zh'; 
-let currentTable = ''; 
+let ledgerData = [];
+let currentLang = 'zh';
+let currentTable = '';
 let currentCategory = 'all';
-let editingItemId = null; 
-let cart = []; 
-let salesChartInstance = null; 
+let editingItemId = null;
+let cart = [];
+let cartBatchId = '';
+let salesChartInstance = null;
+let isAdmin = false;
+let isConnected = false;
+let isSending = false;
+let adminTab = 'orders';
+let ledgerShown = LEDGER_PAGE;
+let ledgerListening = false;
+let currentScreen = 'lang-screen';
+const scrollPositions = {};
+
+const $ = id => document.getElementById(id);
+const t = () => uiTexts[currentLang];
+const money = n => `$${Number(n || 0).toLocaleString('en-US')}`;
+const newId = prefix => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const toList = data => (data ? (Array.isArray(data) ? data : Object.values(data)) : []).filter(Boolean);
+const esc = text => String(text ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dateTimeText = () => new Date().toLocaleString('zh-TW', { hourCycle: 'h23' });
+const timeText = () => new Date().toLocaleTimeString('zh-TW', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
 
 window.calculateOrderTotal = function(items) {
-    let total = 0;
-    let specialWineCount = 0;
-    
-    items.forEach(item => {
-        if (item.name.includes("特別酒類") && item.price === 100) {
-            specialWineCount += item.quantity;
-        }
-        total += item.price * item.quantity; 
-    });
-    
-    if (specialWineCount >= 3) {
-        let promoSets = Math.floor(specialWineCount / 3);
-        let discount = promoSets * 100;
-        total -= discount;
-    }
-    return total;
+    return items.reduce((sum, item) => sum + item.price * item.quantity, 0) - wineDiscount(items);
 };
 
-async function translateWithGoogle(text, targetLang) {
-    if (!text || text.trim() === "") return "";
+function wineDiscount(items) {
+    const bottles = items
+        .filter(item => item.name.includes("特別酒類") && item.price === 100)
+        .reduce((sum, item) => sum + item.quantity, 0);
+    return Math.floor(bottles / 3) * 100;
+}
+
+let toastTimer = null;
+function toast(message, isError) {
+    const box = $('toast');
+    clearTimeout(toastTimer);
+    if (box.matches(':popover-open')) box.hidePopover();
+    box.textContent = message;
+    box.classList.toggle('error', Boolean(isError));
+    box.showPopover();
+    toastTimer = setTimeout(() => box.hidePopover(), isError ? 5000 : 2200);
+}
+
+function ask(message, { ok = '確定', password = false, detail = '' } = {}) {
+    const dialog = $('ask-dialog');
+    const input = $('ask-password');
+    $('ask-message').textContent = message;
+    $('ask-detail').innerHTML = detail;
+    $('ask-ok').textContent = ok;
+    input.hidden = !password;
+    input.value = '';
+    dialog.returnValue = '';
+    dialog.showModal();
+    if (password) input.focus();
+    return new Promise(resolve => {
+        dialog.addEventListener('close', () => {
+            resolve(dialog.returnValue === 'ok' ? (password ? input.value : true) : null);
+        }, { once: true });
+    });
+}
+
+function saveSession() {
     try {
-        let tl = targetLang;
-        if (targetLang === 'jp') tl = 'ja';
-        if (targetLang === 'kr') tl = 'ko';
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-TW&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
-        const response = await fetch(url);
-        const data = await response.json();
-        if (data && data[0]) return data[0].map(segment => segment[0]).join('');
-        return text;
-    } catch (error) { return text; }
-}
-
-function fallbackTranslate(text, lang) {
-    if (!text || lang === 'zh') return text;
-    return text;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-    const nameZhInput = document.getElementById('new-name-zh');
-    const descZhInput = document.getElementById('new-desc-zh');
-    let translateTimeout = null;
-
-    const autoTranslate = (inputId, type) => {
-        const val = document.getElementById(inputId).value;
-        clearTimeout(translateTimeout);
-        if (!val.trim()) {
-            document.getElementById(`new-${type}-en`).value = "";
-            document.getElementById(`new-${type}-jp`).value = "";
-            document.getElementById(`new-${type}-kr`).value = "";
-            return;
-        }
-        translateTimeout = setTimeout(async () => {
-            document.getElementById(`new-${type}-en`).value = "翻譯中...";
-            document.getElementById(`new-${type}-jp`).value = "翻譯中...";
-            document.getElementById(`new-${type}-kr`).value = "翻譯中...";
-            document.getElementById(`new-${type}-en`).value = await translateWithGoogle(val, 'en');
-            document.getElementById(`new-${type}-jp`).value = await translateWithGoogle(val, 'jp');
-            document.getElementById(`new-${type}-kr`).value = await translateWithGoogle(val, 'kr');
-        }, 800);
-    };
-
-    if (nameZhInput) nameZhInput.addEventListener('input', () => autoTranslate('new-name-zh', 'name'));
-    if (descZhInput) descZhInput.addEventListener('input', () => autoTranslate('new-desc-zh', 'desc'));
-});
-
-db.ref('restaurant_menu').on('value', (snapshot) => {
-    let data = snapshot.val();
-    menuData = data ? (Array.isArray(data) ? data : Object.values(data)).filter(item => item !== null) : [];
-    if (document.getElementById('menu-screen').style.display === 'block') renderMenu();
-    if (document.getElementById('admin-screen').style.display === 'block') renderAdminMenu();
-});
-
-db.ref('restaurant_orders').on('value', (snapshot) => {
-    let data = snapshot.val();
-    savedOrders = data ? (Array.isArray(data) ? data : Object.values(data)) : [];
-    if (document.getElementById('admin-screen').style.display === 'block') renderAdminOrders();
-});
-
-db.ref('restaurant_ledger').on('value', (snapshot) => {
-    let data = snapshot.val();
-    ledgerData = data ? (Array.isArray(data) ? data : Object.values(data)) : [];
-    if (document.getElementById('admin-screen').style.display === 'block') {
-        renderLedger();
-        renderSalesChart(); 
+        sessionStorage.setItem('banana', JSON.stringify({ lang: currentLang, table: currentTable, cart, cartBatchId, at: Date.now() }));
+    } catch (error) {
+        console.warn(error);
     }
+}
+
+function restoreSession() {
+    let saved = null;
+    try {
+        saved = JSON.parse(sessionStorage.getItem('banana'));
+    } catch (error) {
+        console.warn(error);
+    }
+    if (!saved || Date.now() - saved.at > SESSION_HOURS * 3600000 || !uiTexts[saved.lang]) return;
+    currentLang = saved.lang;
+    cart = saved.cart || [];
+    cartBatchId = saved.cartBatchId || '';
+    if (tables.includes(saved.table)) {
+        currentTable = saved.table;
+        showScreen('menu-screen');
+    }
+}
+
+function showScreen(id, fromHistory) {
+    scrollPositions[currentScreen] = window.scrollY;
+    $(currentScreen).style.display = 'none';
+    currentScreen = id;
+    $(id).style.display = id === 'lang-screen' ? 'flex' : 'block';
+    if (!fromHistory) history.pushState({ screen: id }, '');
+    if (id === 'menu-screen') renderMenu();
+    if (id === 'cart-screen') renderCart();
+    if (id === 'submitted-screen') renderSubmitted();
+    if (id === 'admin-screen') switchAdminTab(adminTab);
+    if (id === 'ledger-screen') filterLedger();
+    window.scrollTo(0, id === 'menu-screen' || id === 'admin-screen' ? scrollPositions[id] || 0 : 0);
+}
+
+window.addEventListener('popstate', event => {
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    let target = event.state?.screen || 'lang-screen';
+    if (['menu-screen', 'cart-screen', 'submitted-screen'].includes(target) && !currentTable) target = 'table-screen';
+    if (['admin-screen', 'ledger-screen'].includes(target) && !isAdmin) target = 'lang-screen';
+    showScreen(target, true);
 });
+
+function localized(item, field) {
+    const zh = (item[`${field}_zh`] || '').trim();
+    if (currentLang === 'zh') return { main: zh, sub: '' };
+    if (isUntranslated(item, field, currentLang)) return { main: zh, sub: '' };
+    return { main: item[`${field}_${currentLang}`].trim(), sub: zh };
+}
+
+function isUntranslated(item, field, lang) {
+    const zh = (item[`${field}_zh`] || '').trim();
+    const value = (item[`${field}_${lang}`] || '').trim();
+    const allChinese = value === zh && (lang !== 'jp' || (item[`${field}_en`] || '').trim() === zh);
+    return Boolean(zh) && (!value || value.startsWith('翻譯中') || allChinese);
+}
+
+function orderItemName(orderItem) {
+    const menuItem = menuData.find(item => item.id === orderItem.id);
+    if (menuItem && menuItem.name_zh === orderItem.name) return localized(menuItem, 'name');
+    const extra = extraItems[orderItem.name];
+    if (extra && currentLang !== 'zh') return { main: extra[currentLang], sub: orderItem.name };
+    return { main: orderItem.name, sub: '' };
+}
+
+const nameHTML = ({ main, sub }) => `${esc(main)}${sub ? `<small lang="zh-TW">${esc(sub)}</small>` : ''}`;
+
+function tableHTML(table) {
+    const match = table.match(/^(\d+)(內|外)$/);
+    if (!match || currentLang === 'zh') return esc(table);
+    return `${match[1]} <small>${match[2] === '內' ? t().inside : t().outside}</small>`;
+}
+
+function renderTables() {
+    const chosen = document.querySelector('#table-select input:checked')?.value || currentTable;
+    $('table-select').innerHTML = tables.map(table => `
+        <label><input type="radio" name="table" value="${table}" ${table === chosen ? 'checked' : ''}><span>${tableHTML(table)}</span></label>`).join('');
+}
+
+function updateUITexts() {
+    const text = t();
+    document.documentElement.lang = text.htmlLang;
+    $('ui-select-table-title').innerText = text.selectTable;
+    $('ui-confirm-table-btn').innerText = text.confirmTable;
+    $('ui-back-lang-from-table').innerText = text.backLang;
+    $('ui-back-table').innerText = text.backTableShort;
+    $('ui-back-table').setAttribute('aria-label', text.backTable);
+    $('ui-table-label').innerText = text.tableLbl;
+    $('ui-cart-label').innerText = text.cartBtn;
+    $('ui-back-menu').innerText = text.backMenu;
+    $('ui-cart-title').innerText = text.cartTitle;
+    $('ui-checkout-btn').innerText = isSending ? text.sending : text.checkoutBtn;
+    $('ui-submitted-btn').innerText = text.submittedBtn;
+    $('ui-submitted-title').innerText = text.submittedTitle;
+    $('ui-back-menu-submitted').innerText = text.backMenu;
+    $('offline-bar').innerText = text.offline;
+    $('current-table-display').innerHTML = tableHTML(currentTable);
+    renderTables();
+    updateCartCount();
+}
 
 window.chooseLang = function(lang) {
     currentLang = lang;
     updateUITexts();
-    document.getElementById('lang-screen').style.display = 'none';
-    document.getElementById('table-screen').style.display = 'block'; 
-}
+    saveSession();
+    showScreen('table-screen');
+};
 
 window.backToLangFromTable = function() {
-    document.getElementById('table-screen').style.display = 'none';
-    document.getElementById('lang-screen').style.display = 'block';
-}
+    showScreen('lang-screen');
+};
 
 window.confirmTable = function() {
-    const tableVal = document.getElementById('table-select').value;
-    if (!tableVal) {
-        alert(uiTexts[currentLang].requireTable);
-        return;
-    }
-    currentTable = tableVal;
-    document.getElementById('current-table-display').innerText = currentTable;
-    document.getElementById('table-screen').style.display = 'none';
-    document.getElementById('menu-screen').style.display = 'block';
+    const chosen = document.querySelector('#table-select input:checked');
+    if (!chosen) return toast(t().requireTable, true);
+    currentTable = chosen.value;
     currentCategory = 'all';
-    renderMenu();
-}
+    scrollPositions['menu-screen'] = 0;
+    $('current-table-display').innerHTML = tableHTML(currentTable);
+    saveSession();
+    showScreen('menu-screen');
+};
 
 window.backToTable = function() {
-    currentTable = ''; // 確實清空桌號
-    document.getElementById('table-select').value = '';
-    document.getElementById('menu-screen').style.display = 'none';
-    document.getElementById('table-screen').style.display = 'block';
-}
+    currentTable = '';
+    const chosen = document.querySelector('#table-select input:checked');
+    if (chosen) chosen.checked = false;
+    saveSession();
+    showScreen('table-screen');
+};
 
-function updateUITexts() {
-    const t = uiTexts[currentLang];
-    document.getElementById('ui-select-lang').innerText = t.selectLang;
-    document.getElementById('ui-admin-login').innerText = t.adminLogin;
-    
-    if(document.getElementById('ui-select-table-title')) document.getElementById('ui-select-table-title').innerText = "請選擇桌號";
-    if(document.getElementById('ui-confirm-table-btn')) document.getElementById('ui-confirm-table-btn').innerText = "確認並開始點餐";
-    if(document.getElementById('ui-back-lang-from-table')) document.getElementById('ui-back-lang-from-table').innerText = t.backLang;
-    if(document.getElementById('ui-back-table')) document.getElementById('ui-back-table').innerText = "⬅️ 重新選擇桌號";
-    
-    const tableSelect = document.getElementById('table-select');
-    if(tableSelect && tableSelect.options.length > 0) {
-        tableSelect.options[0].text = "-- 選擇桌號 --";
-    }
-
-    document.getElementById('ui-cart-btn').innerHTML = `🛒 ${t.cartBtn} (<span id="cart-count">${cart.reduce((sum, item) => sum + item.quantity, 0)}</span>)`;
-    document.getElementById('ui-back-menu').innerText = t.backMenu;
-    document.getElementById('ui-cart-title').innerText = t.cartTitle;
-    document.getElementById('ui-checkout-btn').innerText = t.checkoutBtn;
-    document.getElementById('ui-logout-admin').innerText = t.logoutAdmin;
-    document.getElementById('ui-clear-orders').innerText = t.clearOrders;
-    document.getElementById('ui-admin-title').innerText = t.adminTitle;
-    document.getElementById('ui-add-menu-title').innerText = t.addMenuTitle;
-    document.getElementById('ui-save-btn').innerText = editingItemId ? "確認修改餐點" : "儲存新餐點";
-    document.getElementById('ui-manage-menu-title').innerText = t.manageMenuTitle;
-    document.getElementById('ui-sales-chart-title').innerText = t.salesChartTitle;
-    document.getElementById('ui-order-list-title').innerText = t.orderListTitle;
-
-    // 翻譯「已點餐點」區塊
-    if(document.getElementById('ui-submitted-btn')) document.getElementById('ui-submitted-btn').innerHTML = `📜 ${t.submittedBtn}`;
-    if(document.getElementById('ui-submitted-title')) document.getElementById('ui-submitted-title').innerText = t.submittedTitle;
-    if(document.getElementById('ui-back-menu-submitted')) document.getElementById('ui-back-menu-submitted').innerText = t.backMenu;
-}
-
-function backToMenu() {
-    document.getElementById('cart-screen').style.display = 'none';
-    document.getElementById('menu-screen').style.display = 'block';
-}
-
-// === 顯示「已點餐點」明細 ===
-window.showSubmittedOrders = function() {
-    document.getElementById('menu-screen').style.display = 'none';
-    document.getElementById('submitted-screen').style.display = 'block';
-    
-    const container = document.getElementById('submitted-list-container');
-    const tableOrder = savedOrders.find(o => o.table === currentTable);
-    
-    if (!tableOrder || !tableOrder.items || tableOrder.items.length === 0) {
-        container.innerHTML = `<p style="text-align: center; color: #718096; font-size: 18px; padding: 20px;">${uiTexts[currentLang].noSubmitted}</p>`;
-        return;
-    }
-
-    let html = `<ul style="list-style: none; padding: 0; margin: 0;">`;
-    let specialWineCount = 0;
-
-    tableOrder.items.forEach(item => {
-        if (item.name.includes("特別酒類") && item.price === 100) specialWineCount += item.quantity;
-        let subtotal = item.price * item.quantity;
-        
-        let timeTag = item.addTime ? `<span style="font-size: 13px; color: #a0aec0; margin-left: 6px;">(${item.addTime})</span>` : '';
-        let addOnTag = item.isAddOn ? `<span style="font-size: 13px; color: #dd6b20; margin-left: 6px;">[加點]</span>` : '';
-        
-        html += `<li style="padding: 12px 0; border-bottom: 1px solid #edf2f7; display: flex; justify-content: space-between; align-items: center; font-size: 18px;">
-            <div>
-                <span style="color: #2b6cb0; font-weight: bold; margin-right: 10px;">${item.quantity}x</span> 
-                <span style="color: #2d3748; font-weight: 500;">${item.name}</span>
-                ${addOnTag} ${timeTag}
-            </div>
-            <div style="font-weight: bold; color: #4a5568;">NT$ ${subtotal}</div>
-        </li>`;
-    });
-    html += `</ul>`;
-
-    if (specialWineCount >= 3) {
-        let discount = Math.floor(specialWineCount / 3) * 100;
-        html += `<div style="text-align: right; color: #e53e3e; font-weight: bold; font-size: 16px; margin-top: 15px;">🎉 促銷折抵: -NT$ ${discount}</div>`;
-    }
-
-    html += `<h3 style="text-align: right; color: #e63946; margin-top: 15px; border-top: 2px solid #e2e8f0; padding-top: 15px; font-size: 22px;">總計: NT$ ${tableOrder.total}</h3>`;
-    container.innerHTML = html;
-}
+window.backToMenu = function() {
+    showScreen('menu-screen');
+};
 
 window.backToMenuFromSubmitted = function() {
-    document.getElementById('submitted-screen').style.display = 'none';
-    document.getElementById('menu-screen').style.display = 'block';
+    showScreen('menu-screen');
+};
+
+function openCache() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open('banana', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('menu');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function readMenuCache() {
+    const cache = await openCache();
+    return new Promise((resolve, reject) => {
+        const request = cache.transaction('menu').objectStore('menu').get('parts');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+let cacheTimer = null;
+function writeMenuCache() {
+    clearTimeout(cacheTimer);
+    cacheTimer = setTimeout(async () => {
+        try {
+            const cache = await openCache();
+            cache.transaction('menu', 'readwrite').objectStore('menu').put(menuParts, 'parts');
+        } catch (error) {
+            console.warn(error);
+        }
+    }, 1500);
+}
+
+function applyMenu() {
+    menuData = menuParts.flatMap(part => part || []);
+    cart.forEach(line => {
+        const item = menuData.find(menuItem => menuItem.id === line.id);
+        if (item) line.price = item.price;
+    });
+    updateCartCount();
+    if (currentScreen === 'menu-screen') renderMenu();
+    if (currentScreen === 'cart-screen') renderCart();
+    if (currentScreen === 'admin-screen' && adminTab === 'menu') renderAdminMenu();
+}
+
+const menuIsLoaded = () => menuParts.every(Boolean);
+
+function listenToMenu() {
+    const received = MENU_RANGES.map(() => false);
+    MENU_RANGES.forEach(([start, end], index) => {
+        let query = db.ref('restaurant_menu').orderByKey().startAt(start);
+        if (end) query = query.endAt(end);
+        query.on('value', snapshot => {
+            const part = [];
+            snapshot.forEach(child => {
+                const value = child.val();
+                if (value && typeof value === 'object') part.push({ ...value, id: value.id || child.key, _key: child.key });
+            });
+            menuParts[index] = part;
+            received[index] = true;
+            applyMenu();
+            if (received.every(Boolean)) writeMenuCache();
+        }, error => toast(`菜單讀取失敗：${error.message}`, true));
+    });
+    readMenuCache().then(cached => {
+        if (!Array.isArray(cached) || cached.length !== MENU_RANGES.length) return;
+        menuParts = menuParts.map((part, index) => received[index] ? part : cached[index]);
+        applyMenu();
+    }).catch(error => console.warn(error));
+}
+
+const imageUrls = new Map();
+async function imageUrl(item) {
+    const source = item.image_url || '';
+    if (!source.startsWith('data:')) return source;
+    const known = imageUrls.get(item.id);
+    if (known && known.source === source) return known.url;
+    const blob = await (await fetch(source)).blob();
+    const url = URL.createObjectURL(blob);
+    if (known) URL.revokeObjectURL(known.url);
+    imageUrls.set(item.id, { source, url });
+    return url;
+}
+
+const cards = new Map();
+const imageObserver = new IntersectionObserver(entries => {
+    entries.forEach(async entry => {
+        if (!entry.isIntersecting) return;
+        imageObserver.unobserve(entry.target);
+        const item = menuData.find(menuItem => menuItem.id === entry.target.dataset.id);
+        if (!item) return;
+        const url = await imageUrl(item);
+        if (url) entry.target.querySelector('img').src = url;
+    });
+}, { rootMargin: '600px' });
+
+const quantityOf = id => cart.find(line => line.id === id)?.quantity || 0;
+
+function stepperHTML(id) {
+    const quantity = quantityOf(id);
+    return `${quantity ? `<button data-act="less" aria-label="${t().remove}">−</button><output>${quantity}</output>` : ''}<button class="add" data-act="more" aria-label="${t().add}">+</button>`;
+}
+
+function dishCard(item) {
+    let card = cards.get(item.id);
+    if (!card) {
+        const element = document.createElement('article');
+        element.className = 'menu-item';
+        element.dataset.id = item.id;
+        element.innerHTML = '<button class="dish-photo" data-act="view"><img alt="" decoding="async"></button><div class="menu-info"></div>';
+        card = { element, image: null, signature: '' };
+        cards.set(item.id, card);
+    }
+    if (card.image !== item.image_url) {
+        card.image = item.image_url;
+        imageObserver.unobserve(card.element);
+        imageObserver.observe(card.element);
+    }
+    const name = localized(item, 'name');
+    const desc = localized(item, 'desc');
+    const signature = JSON.stringify([currentLang, name, desc, item.price]);
+    if (card.signature !== signature) {
+        card.signature = signature;
+        card.element.querySelector('.dish-photo').setAttribute('aria-label', `${t().viewDish}: ${name.main}`);
+        card.element.querySelector('.menu-info').innerHTML = `
+            <h4 class="dish-main-name">${esc(name.main)}</h4>
+            ${name.sub ? `<span class="dish-sub-name" lang="zh-TW">${esc(name.sub)}</span>` : ''}
+            <p class="dish-desc">${esc(desc.main)}</p>
+            <div class="dish-foot"><span class="price">${money(item.price)}</span><div class="stepper">${stepperHTML(item.id)}</div></div>`;
+    }
+    return card.element;
+}
+
+function categoryName(category) {
+    if (category === 'all') return t().allCategory;
+    return categoriesMap[category]?.[currentLang] || t().otherCategory;
 }
 
 function renderCategoryScroll() {
-    const scrollContainer = document.getElementById('category-scroll');
-    let htmlContent = '';
-    const categories = ["all", "涼拌", "生鮮", "燒烤", "熱炒", "火鍋", "蒜酥", "三杯煲仔", "鐵板"];
-    
-    categories.forEach(cat => {
-        let displayName = (cat === 'all') ? uiTexts[currentLang].allCategory : (categoriesMap[cat] ? categoriesMap[cat][currentLang] : cat);
-        let activeClass = currentCategory === cat ? 'active' : '';
-        htmlContent += `<button class="category-tab ${activeClass}" onclick="switchCategory('${cat}')">${displayName}</button>`;
+    $('category-scroll').innerHTML = ['all', ...Object.keys(categoriesMap)].map(category =>
+        `<button class="category-tab" data-category="${category}" onclick="switchCategory('${category}')">${categoryName(category)}</button>`).join('');
+    markCategory();
+}
+
+function markCategory() {
+    const bar = $('category-scroll');
+    bar.querySelectorAll('.category-tab').forEach(tab => {
+        const active = tab.dataset.category === currentCategory;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-pressed', active);
+        if (active) bar.scrollTo({ left: tab.offsetLeft - bar.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
     });
-    scrollContainer.innerHTML = htmlContent;
 }
 
-window.switchCategory = function(cat) {
-    currentCategory = cat;
-    renderCategoryScroll();
+window.switchCategory = function(category) {
+    currentCategory = category;
+    markCategory();
     renderFilteredMenu();
-}
+    window.scrollTo(0, 0);
+};
 
+let categoryLang = '';
 function renderMenu() {
-    renderCategoryScroll();
+    if (categoryLang !== currentLang) {
+        categoryLang = currentLang;
+        renderCategoryScroll();
+    } else {
+        markCategory();
+    }
     renderFilteredMenu();
 }
 
 function renderFilteredMenu() {
-    const container = document.getElementById('menu-container');
-    let filteredItems = currentCategory !== 'all' ? menuData.filter(item => item.category === currentCategory) : menuData;
+    const container = $('menu-container');
+    const known = Object.keys(categoriesMap);
+    const groups = (currentCategory === 'all' ? [...known, 'other'] : [currentCategory]).map(category => ({
+        category,
+        items: menuData.filter(item => category === 'other' ? !known.includes(item.category) : item.category === category)
+    })).filter(group => group.items.length);
 
-    if (filteredItems.length === 0) {
-        container.innerHTML = `<p style="text-align:center; font-size:18px; color:#777; padding:30px;">目前此分類沒有餐點</p>`;
+    if (!groups.length) {
+        container.innerHTML = `<p class="empty">${menuIsLoaded() ? t().emptyCategory : t().loadingMenu}</p>`;
         return;
     }
-
-    let finalHTML = ''; 
-    filteredItems.forEach(item => {
-        let dbName = item[`name_${currentLang}`];
-        let primaryName = (currentLang === 'zh') ? item.name_zh : 
-                          ((dbName && dbName.trim() !== "" && dbName !== item.name_zh) ? dbName : fallbackTranslate(item.name_zh, currentLang));
-        let secondaryName = (currentLang !== 'zh') ? `(${item.name_zh})` : '';
-
-        let dbDesc = item[`desc_${currentLang}`];
-        let primaryDesc = (currentLang === 'zh') ? item.desc_zh : 
-                          ((dbDesc && dbDesc.trim() !== "" && dbDesc !== item.desc_zh) ? dbDesc : fallbackTranslate(item.desc_zh, currentLang));
-        let secondaryDesc = (currentLang !== 'zh') ? `(${item.desc_zh})` : '';
-
-        finalHTML += `
-            <div class="menu-item">
-                <img src="${item.image_url}" alt="${primaryName}">
-                <div class="menu-info">
-                    <div class="dish-title-container">
-                        <h2 class="dish-main-name">${primaryName}</h2>
-                        ${secondaryName ? `<span class="dish-sub-name">${secondaryName}</span>` : ''}
-                    </div>
-                    <p class="dish-desc">${primaryDesc} ${secondaryDesc ? `<br><small style="color:#888;">${secondaryDesc}</small>` : ''}</p>
-                    <div class="price">NT$ ${item.price}</div>
-                    
-                    <div class="add-action">
-                        ${uiTexts[currentLang].qtyText} <input type="number" id="qty-${item.id}" value="1" min="1">
-                        <button class="add-btn" onclick="addToCart('${item.id}')">${uiTexts[currentLang].addCartBtn}</button>
-                    </div>
-                </div>
-            </div>
-        `;
-    });
-    container.innerHTML = finalHTML;
+    container.replaceChildren(...groups.map(group => {
+        const section = document.createElement('section');
+        section.className = 'menu-group';
+        section.innerHTML = `<h3>${categoryName(group.category)}</h3><div class="menu-list"></div>`;
+        section.lastChild.append(...group.items.map(dishCard));
+        return section;
+    }));
 }
 
-window.addToCart = function(itemId) {
-    const qtyInput = document.getElementById(`qty-${itemId}`);
-    const quantity = parseInt(qtyInput.value);
-
-    if (quantity <= 0 || isNaN(quantity)) return alert("請輸入正確數量！");
-
-    const item = menuData.find(i => i.id === itemId);
-    const existingItem = cart.find(i => i.id === itemId);
-    
-    if (existingItem) existingItem.quantity += quantity;
-    else cart.push({ id: item.id, name: item.name_zh, price: item.price, quantity: quantity });
-
+function setQuantity(id, change) {
+    const item = menuData.find(menuItem => menuItem.id === id);
+    const line = cart.find(cartLine => cartLine.id === id);
+    if (isSending || (!item && !line)) return false;
+    if (line) line.quantity += change;
+    else if (change > 0) cart.push({ id: item.id, name: item.name_zh, price: item.price, quantity: change });
+    cart = cart.filter(cartLine => cartLine.quantity > 0);
     updateCartCount();
-    alert(`已將 ${quantity} 份加入購物車！`); 
-    qtyInput.value = 1; 
+    saveSession();
+    document.querySelectorAll(`.stepper[data-id="${CSS.escape(id)}"], .menu-item[data-id="${CSS.escape(id)}"] .stepper`).forEach(stepper => {
+        const hadFocus = stepper.contains(document.activeElement);
+        stepper.innerHTML = stepperHTML(id);
+        if (hadFocus) stepper.querySelector('.add').focus();
+    });
+    const card = cards.get(id);
+    if (card && !card.element.isConnected) card.element.querySelector('.stepper').innerHTML = stepperHTML(id);
+    return true;
 }
+
+window.addToCart = function(itemId, quantity = 1) {
+    if (!setQuantity(itemId, quantity)) return;
+    const button = $('ui-cart-btn');
+    button.classList.remove('bump');
+    void button.offsetWidth;
+    button.classList.add('bump');
+};
+
+window.removeFromCart = function(itemId) {
+    setQuantity(itemId, -1);
+};
 
 function updateCartCount() {
-    document.getElementById('cart-count').innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
+    $('cart-count').innerText = cart.reduce((sum, line) => sum + line.quantity, 0);
+    $('cart-total').innerText = cart.length ? money(calculateOrderTotal(cart)) : '';
+}
+
+function handleDishClick(event) {
+    const button = event.target.closest('[data-act]');
+    if (!button) return;
+    const id = button.closest('[data-id]').dataset.id;
+    if (button.dataset.act === 'more') addToCart(id);
+    if (button.dataset.act === 'less') removeFromCart(id);
+    if (button.dataset.act === 'view') showDish(id);
+    if (currentScreen === 'cart-screen') renderCart();
+}
+
+async function showDish(id) {
+    const item = menuData.find(menuItem => menuItem.id === id);
+    const dialog = $('dish-dialog');
+    const name = localized(item, 'name');
+    const desc = localized(item, 'desc');
+    const url = await imageUrl(item);
+    dialog.innerHTML = `
+        ${url ? `<img src="${esc(url)}" alt="${esc(name.main)}">` : ''}
+        <div class="dish-full">
+            <h2>${esc(name.main)}</h2>
+            ${name.sub ? `<span class="dish-sub-name" lang="zh-TW">${esc(name.sub)}</span>` : ''}
+            <p>${esc(desc.main)}</p>
+            <div class="dish-foot"><span class="price">${money(item.price)}</span><div class="stepper" data-id="${esc(id)}">${stepperHTML(id)}</div></div>
+            <button class="btn-quiet" data-close>${t().close}</button>
+        </div>`;
+    dialog.showModal();
 }
 
 window.showCart = function() {
-    document.getElementById('menu-screen').style.display = 'none';
-    document.getElementById('cart-screen').style.display = 'block';
-    
-    const cartList = document.getElementById('cart-list');
-    let cartHTML = '';
+    showScreen('cart-screen');
+};
 
-    let total = 0;
-    let specialWineCount = 0;
-    
-    cart.forEach(cartItem => {
-        if (cartItem.name.includes("特別酒類") && cartItem.price === 100) specialWineCount += cartItem.quantity;
-        let subtotal = cartItem.price * cartItem.quantity;
-        total += subtotal;
-        cartHTML += `<li>${cartItem.name} x ${cartItem.quantity}份 - NT$ ${subtotal}</li>`;
-    });
-    
-    if (specialWineCount >= 3) {
-        let discount = Math.floor(specialWineCount / 3) * 100;
-        total -= discount;
-        cartHTML += `<li style="color:#e63946; list-style-type: none; font-weight: bold; margin-top: 10px;">🎉 促銷折抵 (特別酒類3瓶200): -NT$ ${discount}</li>`;
-    }
-
-    cartHTML += `<h3>${uiTexts[currentLang].totalText}: NT$ ${total}</h3>`;
-    cartList.innerHTML = cartHTML;
+function promoHTML(items, label) {
+    const discount = wineDiscount(items);
+    return discount ? `<div class="promo">🎉 ${label}：−${money(discount)}</div>` : '';
 }
 
-window.checkout = function() {
-    if (cart.length === 0) return alert(uiTexts[currentLang].emptyCart);
-    if (!currentTable) return alert(uiTexts[currentLang].requireTable);
-    
-    const existingOrderIndex = savedOrders.findIndex(order => order.table === currentTable);
-    let currentTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+function renderCart() {
+    const focused = document.activeElement?.closest('#cart-list [data-id]')?.dataset.id;
+    const act = document.activeElement?.dataset?.act;
+    $('ui-checkout-btn').hidden = !cart.length;
+    $('cart-list').innerHTML = cart.length ? cart.map(line => `
+        <li data-id="${esc(line.id)}">
+            <div class="line-name">${nameHTML(orderItemName(line))}</div>
+            <div class="stepper" data-id="${esc(line.id)}">${stepperHTML(line.id)}</div>
+            <div class="line-price">${money(line.price * line.quantity)}</div>
+        </li>`).join('') + `
+        ${promoHTML(cart, t().promo)}
+        <div class="grand-total"><span>${t().totalText}</span><span>NT${money(calculateOrderTotal(cart))}</span></div>`
+        : `<p class="empty">${t().emptyCart}</p>`;
+    if (focused && act) $('cart-list').querySelector(`[data-id="${CSS.escape(focused)}"] [data-act="${act}"]`)?.focus();
+}
 
-    if (existingOrderIndex !== -1) {
-        let existingOrder = savedOrders[existingOrderIndex];
-        // 一律標記為加點屬性，不疊加
-        cart.forEach(cartItem => {
-            existingOrder.items.push({ ...cartItem, isAddOn: true, addTime: currentTime });  
+function changeOrders(change) {
+    let result = null;
+    return db.ref('restaurant_orders').transaction(current => {
+        const orders = toList(current);
+        orders.forEach(order => { order.items = toList(order.items); });
+        result = change(orders);
+        return result ? orders : current;
+    }).then(({ committed }) => committed ? result : null);
+}
+
+const orderKey = order => order.id || `T_${order.table || ''}`;
+const findOrder = (orders, key) => orders.find(order => orderKey(order) === key);
+
+function touch(order) {
+    order.time = dateTimeText();
+    order.total = calculateOrderTotal(order.items);
+}
+
+window.checkout = async function() {
+    if (isSending) return;
+    if (!cart.length) return toast(t().emptyCart, true);
+    if (!currentTable) return toast(t().requireTable, true);
+    if (!isConnected) return toast(t().offline, true);
+
+    isSending = true;
+    $('ui-checkout-btn').disabled = true;
+    $('ui-checkout-btn').innerText = t().sending;
+    cartBatchId = cartBatchId || newId('B');
+    saveSession();
+    const batchId = cartBatchId;
+    const table = currentTable;
+    const addTime = timeText();
+    const lines = cart.map(({ id, name, price, quantity }) => ({ id, name, price, quantity }));
+
+    try {
+        const sent = await changeOrders(orders => {
+            const existing = orders.find(order => order.table === table);
+            if (existing) {
+                if (existing.items.some(item => item.batchId === batchId)) return true;
+                existing.items.push(...lines.map(line => ({ ...line, isAddOn: true, addTime, batchId })));
+                touch(existing);
+            } else {
+                const order = { id: newId('O'), table, items: lines.map(line => ({ ...line, isAddOn: false, addTime, batchId })) };
+                touch(order);
+                orders.push(order);
+            }
+            return true;
         });
-        existingOrder.time = new Date().toLocaleString(); 
-        existingOrder.total = calculateOrderTotal(existingOrder.items); 
-    } else {
-        const newOrder = {
-            time: new Date().toLocaleString(),
-            table: currentTable, 
-            items: cart.map(i => ({...i, isAddOn: false})), 
-            total: calculateOrderTotal(cart)
-        };
-        savedOrders.push(newOrder);
-    }
-    
-    db.ref('restaurant_orders').set(savedOrders).then(() => {
-        alert(uiTexts[currentLang].orderSuccess);
-        cart = []; 
+        if (!sent) throw new Error('not committed');
+        cart = [];
+        cartBatchId = '';
+        cards.forEach((card, id) => { card.element.querySelector('.stepper').innerHTML = stepperHTML(id); });
         updateCartCount();
-        
-        // 🌟 留在點單頁面，不清除 currentTable，方便客人直接按「已點餐點」查看
-        document.getElementById('cart-screen').style.display = 'none';
-        document.getElementById('menu-screen').style.display = 'block'; 
-    }).catch(error => alert("連線失敗：" + error));
+        toast(t().orderSuccess);
+        if (currentScreen === 'cart-screen') showScreen('menu-screen');
+    } catch (error) {
+        console.error(error);
+        toast(t().sendFailed, true);
+    } finally {
+        isSending = false;
+        $('ui-checkout-btn').disabled = false;
+        $('ui-checkout-btn').innerText = t().checkoutBtn;
+        saveSession();
+    }
+};
+
+function groupItems(items) {
+    const groups = new Map([['original', { addOn: false, time: '', entries: [] }]]);
+    toList(items).forEach((item, index) => {
+        const key = item.isAddOn ? item.batchId || `time_${item.addTime}` : 'original';
+        if (!groups.has(key)) groups.set(key, { addOn: true, time: item.addTime || '時間未知', entries: [] });
+        const group = groups.get(key);
+        if (!group.time) group.time = item.addTime || '';
+        group.entries.push({ item, index });
+    });
+    return [...groups.values()];
 }
 
-window.adminLogin = function() {
-    const password = prompt("請輸入管理員密碼：");
-    if (password === "0000") {
-        document.getElementById('lang-screen').style.display = 'none';
-        document.getElementById('admin-screen').style.display = 'block';
-        renderAdminOrders();
-        renderLedger();
-        renderSalesChart();
-        renderAdminMenu(); 
-    } else if (password !== null) alert("密碼錯誤！");
+window.showSubmittedOrders = function() {
+    showScreen('submitted-screen');
+};
+
+function renderSubmitted() {
+    const container = $('submitted-list-container');
+    const order = savedOrders.find(savedOrder => savedOrder.table === currentTable);
+    const items = toList(order?.items);
+    if (!items.length) {
+        container.innerHTML = `<p class="empty">${t().noSubmitted}</p>`;
+        return;
+    }
+    container.innerHTML = `<p>${t().submittedNote}</p>` + groupItems(items).filter(group => group.entries.length).map(group => `
+        <h3 class="batch-title">${group.addOn ? t().addOn : t().firstOrder}<time>${esc(group.time)}</time></h3>
+        <ul class="line-list">${group.entries.map(({ item }) => `
+            <li><b>${item.quantity}×</b><div class="line-name">${nameHTML(orderItemName(item))}</div><div class="line-price">${money(item.price * item.quantity)}</div></li>`).join('')}
+        </ul>`).join('') + `
+        ${promoHTML(items, t().promo)}
+        <div class="grand-total"><span>${t().totalText}</span><span>NT${money(calculateOrderTotal(items))}</span></div>`;
 }
+
+window.adminLogin = async function() {
+    const password = await ask('請輸入管理員密碼', { password: true, ok: '登入' });
+    if (password === null) return;
+    if (password !== '0000') return toast('密碼錯誤', true);
+    isAdmin = true;
+    currentLang = 'zh';
+    updateUITexts();
+    loadScript('dishes.js?v=3001').catch(error => console.warn(error));
+    listenToLedger();
+    showScreen('admin-screen');
+};
 
 window.logoutAdmin = function() {
-    document.getElementById('admin-screen').style.display = 'none';
-    document.getElementById('lang-screen').style.display = 'block';
+    isAdmin = false;
+    showScreen('lang-screen');
+};
+
+window.switchAdminTab = function(tab) {
+    adminTab = tab;
+    document.querySelectorAll('.admin-tabs button').forEach(button => button.setAttribute('aria-selected', button.dataset.tab === tab));
+    document.querySelectorAll('.admin-panel').forEach(panel => { panel.hidden = panel.dataset.panel !== tab; });
+    if (tab === 'orders') renderAdminOrders();
+    if (tab === 'menu') renderAdminMenu();
+    if (tab === 'sales') renderSalesChart();
+};
+
+const scripts = {};
+function loadScript(source) {
+    scripts[source] = scripts[source] || new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = source;
+        script.onload = resolve;
+        script.onerror = () => {
+            delete scripts[source];
+            reject(new Error(`無法載入 ${source}`));
+        };
+        document.head.append(script);
+    });
+    return scripts[source];
 }
 
-function renderAdminOrders() {
-    const container = document.getElementById('admin-orders');
-    if (savedOrders.length === 0) {
-        container.innerHTML = "<p style='color: #666; font-size: 18px;'>目前沒有任何未結帳的訂單。</p>";
-        return;
-    }
-    
-    let htmlContent = '';
-    savedOrders.forEach((order, index) => {
-        order.total = calculateOrderTotal(order.items);
-        let tableText = order.table ? `<span style="color: #e53e3e; font-weight: bold; margin-left: 8px;">[桌號: ${order.table}]</span>` : '';
-        
-        let orderHTML = `<div class="order-card" style="background: white; border-top: 5px solid #3182ce; padding: 20px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
-            <div style="border-bottom: 2px solid #edf2f7; padding-bottom: 12px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                <h3 style="margin: 0; color: #2b6cb0; font-size: 22px;">📌 訂單 #${index + 1} ${tableText}</h3>
-                <span style="font-size: 14px; color: #718096;">🕒 最新狀態: ${order.time}</span>
-            </div>`;
-            
-        let originalItemsHTML = '';
-        let addOnGroups = {}; 
-        let specialWineCount = 0;
+function columnsHTML(items, removable) {
+    return `<div class="order-columns">${groupItems(items).map(group => `
+        <div class="order-column ${group.addOn ? 'add-on' : ''}">
+            <h4>${group.addOn ? `⚡ 加點 (${esc(group.time)})` : '🧾 原始餐點'}</h4>
+            ${group.entries.map(({ item, index }) => `
+                <div class="order-row"><b>${item.quantity}×</b><span>${esc(item.name)}</span><em>${money(item.price * item.quantity)}</em>
+                ${removable ? `<button data-remove="${index}" aria-label="刪除 ${esc(item.name)}">刪除</button>` : ''}</div>`).join('') || '<p>無</p>'}
+        </div>`).join('')}</div>`;
+}
 
-        order.items.forEach((item, itemIdx) => {
-            if (item.name.includes("特別酒類") && item.price === 100) specialWineCount += item.quantity;
-            let subtotal = item.price * item.quantity; 
-
-            let itemRow = `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #cbd5e0;">
-                    <div style="font-size: 17px; color: #2d3748; font-weight: 500; display: flex; align-items: center;">
-                        <span style="display: inline-block; width: 35px; font-weight: bold; color: ${item.isAddOn ? '#dd6b20' : '#2b6cb0'};">${item.quantity}x</span>
-                        ${item.name}
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span style="font-size: 17px; font-weight: bold; color: #4a5568; text-align: right;">$${subtotal}</span>
-                        <button onclick="removeOrderItem(${index}, ${itemIdx})" style="background: #fc8181; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer;">刪除</button>
-                    </div>
-                </div>`;
-
-            if (item.isAddOn) {
-                let timeKey = item.addTime || '時間未知';
-                if (!addOnGroups[timeKey]) addOnGroups[timeKey] = [];
-                addOnGroups[timeKey].push(itemRow);
-            } else {
-                originalItemsHTML += itemRow;
-            }
-        });
-
-        // == 橫向往右長的多欄排版 ==
-        orderHTML += `
-        <div style="display: flex; gap: 20px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 10px;">
-            <div style="min-width: 320px; flex-shrink: 0; background: #faf8f5; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; align-self: flex-start;">
-                <h4 style="margin: 0 0 10px 0; color: #4a5568; border-bottom: 2px solid #edf2f7; padding-bottom: 8px; font-size: 18px;">🧾 原始餐點</h4>
-                ${originalItemsHTML || '<p style="color:#a0aec0; font-size:15px; margin:0;">無</p>'}
-            </div>`;
-
-        Object.keys(addOnGroups).forEach(timeKey => {
-            orderHTML += `
-            <div style="min-width: 320px; flex-shrink: 0; background: #fffaf0; padding: 15px; border-radius: 8px; border: 1px dashed #ecc94b; align-self: flex-start;">
-                <h4 style="margin: 0 0 10px 0; color: #dd6b20; border-bottom: 2px solid #feebc8; padding-bottom: 8px; font-size: 18px;">⚡ 加點 (${timeKey})</h4>
-                ${addOnGroups[timeKey].join('')}
-            </div>`;
-        });
-        orderHTML += `</div>`; 
-
-        if (specialWineCount >= 3) {
-            let discount = Math.floor(specialWineCount / 3) * 100;
-            orderHTML += `<div style="text-align: right; color: #e53e3e; font-weight: bold; font-size: 17px; margin: 15px 0;">🎉 特別酒類促銷總折抵: -NT$ ${discount}</div>`;
-        }
-            
-        orderHTML += `
-            <div id="quick-add-${index}" style="display:none; background: #fffaf0; border: 1px dashed #ecc94b; padding: 15px; margin-top: 15px; border-radius: 8px;">
-                <h4 style="margin-top:0; color:#b7791f; font-size: 16px;">⚡ 快速加點區 (海鮮/酒水)</h4>
-                
-                <div style="margin-bottom:12px; display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <select id="fish-type-${index}" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px;">
-                        <option value="烤海魚">🐟 烤海魚</option>
-                        <option value="清蒸海魚">🐟 清蒸海魚</option>
-                    </select>
-                    <span style="font-weight:bold;">$</span> 
-                    <input type="number" id="fish-price-${index}" placeholder="輸入時價" style="width:100px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px;">
-                    <span style="font-weight:bold;">數量:</span> 
-                    <input type="number" id="fish-qty-${index}" value="1" min="1" style="width:70px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px;">
-                    <button onclick="addFishToOrder(${index})" style="background: #d69e2e; color: white; border: none; padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;">加入新欄位</button>
-                </div>
-                
-                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <select id="bev-type-${index}" style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px; max-width: 280px;">
-                        <option value="50" data-name="飲料/啤酒 ($50)">🥤 飲料/啤酒 ($50)</option>
-                        <option value="80" data-name="啤酒 ($80)">🍺 啤酒 ($80)</option>
-                        <option value="90" data-name="一般啤酒 ($90)">🍺 一般啤酒 ($90)</option>
-                        <option value="100" data-name="飲料 ($100)">🍹 飲料 ($100)</option>
-                        <option value="100" data-name="啤酒 ($100)">🍺 啤酒 ($100)</option>
-                        <option value="100" data-name="特別酒類 (促銷3瓶200)">🍾 特別酒類 ($100 / 3瓶200)</option>
-                        <option value="110" data-name="啤酒 ($110)">🍺 啤酒 ($110)</option>
-                        <option value="120" data-name="啤酒 ($120)">🍺 啤酒 ($120)</option>
-                        <option value="250" data-name="高級酒類 ($250)">🍷 高級酒類 ($250)</option>
-                    </select>
-                    <span style="font-weight:bold;">數量:</span> 
-                    <input type="number" id="bev-qty-${index}" value="1" min="1" style="width:70px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 15px;">
-                    <button onclick="addBevToOrder(${index})" style="background: #d69e2e; color: white; border: none; padding: 9px 15px; border-radius: 6px; cursor: pointer; font-weight: bold;">加入新欄位</button>
-                </div>
+function orderCardHTML(order, index) {
+    return `
+        <div class="order-head"><h3>桌號 ${esc(order.table || '未填')}</h3><time>訂單 #${index + 1}，更新於 ${esc(order.time)}</time></div>
+        ${columnsHTML(order.items, true)}
+        ${promoHTML(order.items, '特別酒類促銷總折抵')}
+        <div class="quick-add" data-quick hidden>
+            <div>
+                <select data-field="fish-type" aria-label="海鮮種類"><option value="烤海魚">🐟 烤海魚</option><option value="清蒸海魚">🐟 清蒸海魚</option></select>
+                <input data-field="fish-price" type="number" inputmode="numeric" min="1" placeholder="時價" aria-label="時價金額">
+                <label>數量 <input class="qty" data-field="fish-qty" type="number" inputmode="numeric" min="1" value="1"></label>
+                <button class="btn-primary" data-do="fish">加點海鮮</button>
             </div>
-
-            <div style="background: #f0fdf4; padding: 20px; margin-top: 15px; border-radius: 8px; border: 1px solid #9ae6b4;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap:15px; margin-bottom: 15px;">
-                    <span style="font-size:22px; font-weight:bold; color: #2d3748;">應收總額: <span style="color:#e53e3e;">NT$ ${order.total}</span></span>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 20px; font-weight: bold; color: #4a5568;">實收: $</span>
-                        <input type="number" id="cash-received-${index}" oninput="calcChange(${index}, ${order.total})" style="width:120px; font-size:20px; text-align:center; padding: 6px; border: 1px solid #cbd5e0; border-radius: 6px;">
-                    </div>
-                    <span style="font-size:22px; font-weight:bold; color:#276749;">找零: <span id="change-display-${index}">NT$ 0</span></span>
-                </div>
-                
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button onclick="toggleQuickAdd(${index})" style="background:#d69e2e; color:white; border:none; padding:12px 15px; border-radius:6px; font-weight:bold; cursor:pointer; font-size: 16px;">➕ 快速加點</button>
-                    <button onclick="completeOrder(${index})" style="background: #38a169; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: bold; flex: 1;">💰 確認結帳並印入帳本</button>
-                    <button onclick="deleteOrder(${index})" style="background:#a0aec0; color:white; border:none; padding:12px 15px; border-radius:6px; font-weight:bold; cursor:pointer; font-size: 16px;">🗑️ 取消訂單</button>
-                </div>
+            <div>
+                <select data-field="bev-type" aria-label="酒水種類">${beverages.map(([, , label], position) => `<option value="${position}">${label}</option>`).join('')}</select>
+                <label>數量 <input class="qty" data-field="bev-qty" type="number" inputmode="numeric" min="1" value="1"></label>
+                <button class="btn-primary" data-do="bev">加點酒水</button>
+            </div>
+        </div>
+        <div class="settle">
+            <span>應收總額 <strong>NT${money(order.total)}</strong></span>
+            <label>實收 $ <input data-field="cash" type="number" inputmode="numeric" min="0"></label>
+            <span>找零 <strong data-change>NT$0</strong></span>
+            <div class="settle-actions">
+                <button class="btn-outline" data-do="quick">快速加點</button>
+                <button class="btn-primary" data-do="complete">確認結帳並印入帳本</button>
+                <button class="btn-danger-quiet" data-do="cancel">取消訂單</button>
             </div>
         </div>`;
-        htmlContent += orderHTML;
+}
+
+const orderCards = new Map();
+function renderAdminOrders() {
+    $('order-count').innerText = savedOrders.length;
+    if (currentScreen !== 'admin-screen' || adminTab !== 'orders') return;
+    const container = $('admin-orders');
+    if (!savedOrders.length) {
+        orderCards.clear();
+        container.innerHTML = '<p class="empty">目前沒有未結帳的訂單。</p>';
+        return;
+    }
+    const keys = new Set();
+    const elements = savedOrders.map((order, index) => {
+        const key = orderKey(order);
+        keys.add(key);
+        order.items = toList(order.items);
+        order.total = calculateOrderTotal(order.items);
+        const signature = JSON.stringify([index, order]);
+        let card = orderCards.get(key);
+        if (!card) {
+            const element = document.createElement('div');
+            element.className = 'order-card';
+            element.dataset.key = key;
+            card = { element, signature: '' };
+            orderCards.set(key, card);
+        }
+        if (card.signature !== signature) {
+            card.signature = signature;
+            refreshOrderCard(card.element, order, index);
+        }
+        return card.element;
     });
-    container.innerHTML = htmlContent;
+    [...orderCards.keys()].filter(key => !keys.has(key)).forEach(key => orderCards.delete(key));
+    const same = container.children.length === elements.length && elements.every((element, index) => container.children[index] === element);
+    if (!same) container.replaceChildren(...elements);
 }
 
-window.calcChange = function(index, total) {
-    const received = parseInt(document.getElementById(`cash-received-${index}`).value);
-    const changeDisplay = document.getElementById(`change-display-${index}`);
-    if (isNaN(received)) {
-        changeDisplay.innerText = "NT$ 0";
-        changeDisplay.style.color = "#276749";
-    } else {
-        const change = received - total;
-        if (change < 0) {
-            changeDisplay.innerText = `少 NT$ ${Math.abs(change)}`;
-            changeDisplay.style.color = "#e53e3e";
-        } else {
-            changeDisplay.innerText = `NT$ ${change}`;
-            changeDisplay.style.color = "#276749";
-        }
+function refreshOrderCard(element, order, index) {
+    const values = {};
+    element.querySelectorAll('[data-field]').forEach(field => { values[field.dataset.field] = field.value; });
+    const quickOpen = element.querySelector('[data-quick]')?.hidden === false;
+    const scrollLeft = element.querySelector('.order-columns')?.scrollLeft || 0;
+    const focused = element.contains(document.activeElement) ? document.activeElement.dataset.field : null;
+    element.innerHTML = orderCardHTML(order, index);
+    Object.entries(values).forEach(([name, value]) => { element.querySelector(`[data-field="${name}"]`).value = value; });
+    element.querySelector('[data-quick]').hidden = !quickOpen;
+    element.querySelector('.order-columns').scrollLeft = scrollLeft;
+    if (focused) element.querySelector(`[data-field="${focused}"]`).focus();
+    calcChange(orderKey(order));
+}
+
+const orderField = (key, name) => orderCards.get(key).element.querySelector(`[data-field="${name}"]`);
+
+window.calcChange = function(key) {
+    const order = findOrder(savedOrders, key);
+    const card = orderCards.get(key);
+    if (!order || !card) return;
+    const display = card.element.querySelector('[data-change]');
+    const received = parseInt(orderField(key, 'cash').value);
+    const change = isNaN(received) ? 0 : received - order.total;
+    display.innerText = change < 0 ? `不足 NT${money(-change)}` : `NT${money(change)}`;
+    display.classList.toggle('short', change < 0);
+};
+
+window.toggleQuickAdd = function(key) {
+    const panel = orderCards.get(key).element.querySelector('[data-quick]');
+    panel.hidden = !panel.hidden;
+};
+
+async function runOrderChange(change, successMessage) {
+    if (!isConnected) {
+        toast('網路已中斷，請等連線恢復後再試。', true);
+        return null;
+    }
+    try {
+        const result = await changeOrders(change);
+        if (!result) toast('這筆訂單剛剛有變動，請確認後再試一次。', true);
+        else if (successMessage) toast(successMessage);
+        return result;
+    } catch (error) {
+        toast(`儲存失敗：${error.message}`, true);
+        return null;
     }
 }
 
-window.toggleQuickAdd = function(index) {
-    const panel = document.getElementById(`quick-add-${index}`);
-    panel.style.display = panel.style.display === "none" ? "block" : "none";
+function addStaffItem(key, item) {
+    const line = { ...item, isAddOn: true, addTime: timeText(), batchId: newId('B') };
+    return runOrderChange(orders => {
+        const order = findOrder(orders, key);
+        if (!order) return null;
+        order.items.push(line);
+        touch(order);
+        return true;
+    }, `已加點 ${item.name} × ${item.quantity}`);
 }
 
-window.addFishToOrder = function(orderIndex) {
-    const type = document.getElementById(`fish-type-${orderIndex}`).value;
-    const price = parseInt(document.getElementById(`fish-price-${orderIndex}`).value);
-    const qty = parseInt(document.getElementById(`fish-qty-${orderIndex}`).value);
-
-    if (isNaN(price) || price <= 0) return alert("請輸入正確的時價金額！");
-    if (isNaN(qty) || qty <= 0) return alert("數量錯誤！");
-
-    let order = savedOrders[orderIndex];
-    let currentTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
-    order.items.push({ id: "FISH_"+Date.now(), name: type, price: price, quantity: qty, isAddOn: true, addTime: currentTime });
-    db.ref('restaurant_orders').set(savedOrders);
-}
-
-window.addBevToOrder = function(orderIndex) {
-    const select = document.getElementById(`bev-type-${orderIndex}`);
-    const price = parseInt(select.value);
-    const name = select.options[select.selectedIndex].getAttribute('data-name');
-    const qty = parseInt(document.getElementById(`bev-qty-${orderIndex}`).value);
-
-    if (isNaN(qty) || qty <= 0) return alert("數量錯誤！");
-
-    let order = savedOrders[orderIndex];
-    let currentTime = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
-    order.items.push({ id: "BEV_"+Date.now(), name: name, price: price, quantity: qty, isAddOn: true, addTime: currentTime });
-    db.ref('restaurant_orders').set(savedOrders);
-}
-
-window.removeOrderItem = function(orderIndex, itemIndex) {
-    if (confirm("確定要刪除這個餐點嗎？")) {
-        savedOrders[orderIndex].items.splice(itemIndex, 1);
-        if (savedOrders[orderIndex].items.length === 0) {
-            savedOrders.splice(orderIndex, 1);
-        } else {
-            savedOrders[orderIndex].total = calculateOrderTotal(savedOrders[orderIndex].items);
-        }
-        db.ref('restaurant_orders').set(savedOrders);
+window.addFishToOrder = async function(key) {
+    const price = parseInt(orderField(key, 'fish-price').value);
+    const quantity = parseInt(orderField(key, 'fish-qty').value);
+    if (!(price > 0)) return toast('請輸入正確的時價金額', true);
+    if (!(quantity > 0)) return toast('請輸入正確的數量', true);
+    const name = orderField(key, 'fish-type').value;
+    if (await addStaffItem(key, { id: newId('FISH_'), name, price, quantity }) && orderCards.has(key)) {
+        orderField(key, 'fish-price').value = '';
+        orderField(key, 'fish-qty').value = 1;
     }
+};
+
+window.addBevToOrder = async function(key) {
+    const [price, name] = beverages[orderField(key, 'bev-type').value];
+    const quantity = parseInt(orderField(key, 'bev-qty').value);
+    if (!(quantity > 0)) return toast('請輸入正確的數量', true);
+    if (await addStaffItem(key, { id: newId('BEV_'), name, price, quantity }) && orderCards.has(key)) {
+        orderField(key, 'bev-qty').value = 1;
+    }
+};
+
+window.removeOrderItem = async function(key, itemIndex) {
+    const target = findOrder(savedOrders, key)?.items[itemIndex];
+    if (!target || !await ask(`確定要刪除「${target.name} × ${target.quantity}」嗎？`, { ok: '刪除' })) return;
+    await runOrderChange(orders => {
+        const order = findOrder(orders, key);
+        const item = order?.items[itemIndex];
+        if (!item || item.name !== target.name || item.quantity !== target.quantity || item.batchId !== target.batchId) return null;
+        order.items.splice(itemIndex, 1);
+        if (order.items.length) touch(order);
+        else orders.splice(orders.indexOf(order), 1);
+        return true;
+    }, '已刪除');
+};
+
+function takeOrder(key, expectedTotal) {
+    return runOrderChange(orders => {
+        const order = findOrder(orders, key);
+        if (!order || calculateOrderTotal(order.items) !== expectedTotal) return null;
+        orders.splice(orders.indexOf(order), 1);
+        return order;
+    });
 }
 
-window.completeOrder = function(index) {
-    const orderToMove = savedOrders[index];
-    orderToMove.total = calculateOrderTotal(orderToMove.items);
-    
-    const receivedInput = document.getElementById(`cash-received-${index}`);
-    if (receivedInput && receivedInput.value) {
-        const received = parseInt(receivedInput.value);
-        if (received < orderToMove.total) return alert("⚠️ 實收金額不足，請確認後再結帳！");
-    }
-
-    if (confirm(`確認結帳總金額 NT$ ${orderToMove.total}，並記入歷史帳本嗎？`)) {
-        orderToMove.paidTime = new Date().toLocaleString(); 
-        savedOrders.splice(index, 1);
-        db.ref('restaurant_orders').set(savedOrders).then(() => {
-            db.ref('restaurant_ledger').push(orderToMove);
-            alert("✅ 結帳成功！已寫入帳本。");
+window.completeOrder = async function(key) {
+    const order = findOrder(savedOrders, key);
+    if (!order) return;
+    const total = calculateOrderTotal(order.items);
+    const received = parseInt(orderField(key, 'cash').value);
+    if (received < total) return toast('實收金額不足，請確認後再結帳', true);
+    if (!await ask(`桌號 ${order.table}\n確認結帳 NT${money(total)}，並記入帳本？`, { ok: '確認結帳' })) return;
+    const paid = await takeOrder(key, total);
+    if (!paid) return;
+    paid.total = total;
+    paid.paidTime = dateTimeText();
+    paid.paidTimestamp = Date.now();
+    try {
+        await db.ref('restaurant_ledger').push(paid);
+        toast('結帳成功，已寫入帳本');
+    } catch (error) {
+        await changeOrders(orders => {
+            delete paid.paidTime;
+            delete paid.paidTimestamp;
+            const existing = orders.find(savedOrder => savedOrder.table === paid.table);
+            if (existing) {
+                existing.items.unshift(...paid.items);
+                touch(existing);
+            } else orders.push(paid);
+            return true;
         });
+        toast(`寫入帳本失敗，訂單已放回未結帳：${error.message}`, true);
     }
+};
+
+window.deleteOrder = async function(key) {
+    const order = findOrder(savedOrders, key);
+    if (!order || !await ask(`確定要取消桌號 ${order.table} 的訂單嗎？\n取消後不會記入帳本。`, { ok: '取消訂單' })) return;
+    if (await takeOrder(key, calculateOrderTotal(order.items))) toast('已取消訂單');
+};
+
+window.clearOrders = async function() {
+    if (!savedOrders.length) return toast('目前沒有未結帳的訂單');
+    if (!await ask(`確定要清空全部 ${savedOrders.length} 筆未結帳訂單嗎？\n清空後無法復原。`, { ok: '全部清空' })) return;
+    try {
+        await db.ref('restaurant_orders').remove();
+        toast('未結帳訂單已清空');
+    } catch (error) {
+        toast(`清空失敗：${error.message}`, true);
+    }
+};
+
+const PUSH_CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+function paidAt(order, key) {
+    if (order.paidTimestamp) return order.paidTimestamp;
+    if (/^-[\w-]{19}$/.test(key)) return [...key.slice(0, 8)].reduce((sum, char) => sum * 64 + PUSH_CHARS.indexOf(char), 0);
+    const text = order.paidTime || order.time || '';
+    const yearFirst = text.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    if (yearFirst) return new Date(yearFirst[1], yearFirst[2] - 1, yearFirst[3]).getTime();
+    const monthFirst = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return monthFirst ? new Date(monthFirst[3], monthFirst[1] - 1, monthFirst[2]).getTime() : 0;
 }
 
-window.deleteOrder = function(index) {
-    if (confirm(`確定要取消「訂單編號 #${index + 1}」嗎？這將不會記錄到帳本中。`)) {
-        savedOrders.splice(index, 1);
-        db.ref('restaurant_orders').set(savedOrders).then(() => alert("已取消該筆訂單！"));
-    }
+function listenToLedger() {
+    if (ledgerListening) return;
+    ledgerListening = true;
+    db.ref('restaurant_ledger').on('value', snapshot => {
+        ledgerData = [];
+        snapshot.forEach(child => {
+            const order = child.val();
+            if (order) ledgerData.push({ ...order, items: toList(order.items), total: Number(order.total) || 0, _paidAt: paidAt(order, child.key) });
+        });
+        ledgerData.sort((a, b) => b._paidAt - a._paidAt);
+        if (currentScreen === 'ledger-screen') renderLedger();
+        if (currentScreen === 'admin-screen' && adminTab === 'sales') renderSalesChart();
+    }, error => toast(`帳本讀取失敗：${error.message}`, true));
 }
+
+window.openLedger = function() {
+    showScreen('ledger-screen');
+};
+
+window.closeLedger = function() {
+    showScreen('admin-screen');
+};
+
+function dateInputValue(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function rangeDates(range) {
+    const now = new Date();
+    const day = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const dates = {
+        today: [day(0), day(0)],
+        week: [day(-6), day(0)],
+        month: [new Date(now.getFullYear(), now.getMonth(), 1), day(0)],
+        lastMonth: [new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 0)]
+    }[range];
+    return dates ? dates.map(dateInputValue) : ['', ''];
+}
+
+window.setLedgerRange = function(range) {
+    [$('filter-start').value, $('filter-end').value] = rangeDates(range);
+    filterLedger();
+};
+
+window.filterLedger = function() {
+    ledgerShown = LEDGER_PAGE;
+    renderLedger();
+};
+
+window.showMoreLedger = function() {
+    ledgerShown += LEDGER_PAGE;
+    renderLedger();
+};
 
 function renderLedger() {
-    const container = document.getElementById('admin-ledger');
-    let totalRevenue = 0;
+    const start = $('filter-start').value;
+    const end = $('filter-end').value;
+    const from = start ? new Date(`${start}T00:00:00`).getTime() : -Infinity;
+    const until = end ? new Date(`${end}T23:59:59.999`).getTime() : Infinity;
+    const orders = ledgerData.filter(order => order._paidAt >= from && order._paidAt <= until);
+    document.querySelectorAll('.range-buttons button').forEach(button => {
+        button.setAttribute('aria-pressed', rangeDates(button.dataset.range).join() === [start, end].join());
+    });
+    $('filtered-total-revenue').innerText = orders.reduce((sum, order) => sum + order.total, 0).toLocaleString('en-US');
+    $('filtered-count').innerText = `共 ${orders.length} 筆`;
+    $('ledger-more').hidden = orders.length <= ledgerShown;
+    $('filtered-ledger-list').innerHTML = orders.slice(0, ledgerShown).map(order => `
+        <div class="order-card ledger-card">
+            <div class="order-head"><h3>桌號 ${esc(order.table || '未填')}</h3><time>結帳 ${esc(order.paidTime || order.time)}</time></div>
+            ${columnsHTML(order.items, false)}
+            ${promoHTML(order.items, '促銷折抵')}
+            <div class="ledger-total">總額 NT${money(order.total)}</div>
+        </div>`).join('') || `<p class="empty">${ledgerData.length ? '這段期間沒有結帳紀錄。' : '目前沒有結帳紀錄。'}</p>`;
+}
 
-    if (ledgerData.length === 0) {
-        container.innerHTML = "<p style='color: #666;'>目前沒有已結帳的帳本紀錄。</p>";
-        document.getElementById('total-revenue').innerText = "0";
+window.clearLedger = async function() {
+    const password = await ask('清空帳本會刪除所有營業額紀錄，無法復原。\n請輸入老闆專屬密碼：', { password: true, ok: '清空帳本' });
+    if (password === null) return;
+    if (password !== '0905') return toast('密碼錯誤，帳本沒有變動', true);
+    try {
+        await db.ref('restaurant_ledger').remove();
+        toast('帳本已清空');
+    } catch (error) {
+        toast(`清空失敗：${error.message}`, true);
+    }
+};
+
+async function renderSalesChart() {
+    const sales = {};
+    ledgerData.forEach(order => order.items.forEach(item => {
+        sales[item.name] = (sales[item.name] || 0) + item.quantity;
+    }));
+    const rows = Object.entries(sales).sort((a, b) => b[1] - a[1]);
+    const box = document.querySelector('.chart-container');
+    $('sales-empty').hidden = rows.length > 0;
+    box.hidden = !rows.length;
+    if (!rows.length) return;
+    try {
+        await loadScript('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js');
+    } catch (error) {
+        toast(error.message, true);
         return;
     }
-
-    let htmlContent = '';
-    [...ledgerData].reverse().forEach((order) => {
-        totalRevenue += order.total;
-        let tableText = order.table ? `<span style="color: #e63946; font-weight: bold; margin-left: 10px;">[桌號: ${order.table}]</span>` : '';
-        htmlContent += `<div class="order-card" style="border-top: 5px solid #38a169; background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);">
-            <h3 style="color: #2f855a; margin-top:0; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">✅ 已結帳 ${tableText} <span style="font-size: 13px; color: #888; margin-left: 10px;">(結帳: ${order.paidTime || order.time})</span></h3>`;
-            
-        let specialWineCount = 0;
-        let originalItemsHTML = '';
-        let addOnGroups = {};
-
-        order.items.forEach(item => {
-            if (item.name.includes("特別酒類") && item.price === 100) specialWineCount += item.quantity;
-            let subtotal = item.price * item.quantity;
-            let itemRow = `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e2e8f0;">
-                    <div style="color: #2d3748; font-size: 16px; font-weight: 500;">
-                        <span style="display: inline-block; width: 35px; font-weight: bold; color: ${item.isAddOn ? '#dd6b20' : '#276749'};">${item.quantity}x</span>
-                        ${item.name}
-                    </div>
-                    <div><span style="color: #2d3748; font-weight: bold; font-size: 16px;">NT$ ${subtotal}</span></div>
-                </div>`;
-
-            if (item.isAddOn) {
-                let timeKey = item.addTime || '時間未知';
-                if (!addOnGroups[timeKey]) addOnGroups[timeKey] = [];
-                addOnGroups[timeKey].push(itemRow);
-            } else {
-                originalItemsHTML += itemRow;
+    if (salesChartInstance) salesChartInstance.destroy();
+    box.style.height = `${rows.length * 32 + 50}px`;
+    salesChartInstance = new Chart($('salesChart'), {
+        type: 'bar',
+        data: { labels: rows.map(row => row[0]), datasets: [{ label: '銷售數量', data: rows.map(row => row[1]), backgroundColor: '#17573B', borderRadius: 3, maxBarThickness: 20 }] },
+        options: {
+            indexAxis: 'y',
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#DCE3DC' } },
+                y: { ticks: { autoSkip: false, color: '#1D2B22', font: { size: 14 } }, grid: { display: false } }
             }
-        });
-
-        htmlContent += `<div style="display: flex; gap: 20px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 10px; margin-top:15px;">
-            <div style="min-width: 280px; flex-shrink: 0; background: #faf8f5; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; align-self: flex-start;">
-                <h4 style="margin: 0 0 10px 0; color: #4a5568; border-bottom: 2px solid #edf2f7; padding-bottom: 8px; font-size: 16px;">🧾 原始餐點</h4>
-                ${originalItemsHTML || '<p style="color:#a0aec0; font-size:14px; margin:0;">無</p>'}
-            </div>`;
-
-        Object.keys(addOnGroups).forEach(timeKey => {
-            htmlContent += `
-            <div style="min-width: 280px; flex-shrink: 0; background: #fffaf0; padding: 15px; border-radius: 8px; border: 1px dashed #ecc94b; align-self: flex-start;">
-                <h4 style="margin: 0 0 10px 0; color: #dd6b20; border-bottom: 2px solid #feebc8; padding-bottom: 8px; font-size: 16px;">⚡ 加點 (${timeKey})</h4>
-                ${addOnGroups[timeKey].join('')}
-            </div>`;
-        });
-        htmlContent += `</div>`;
-
-        if (specialWineCount >= 3) {
-            let discount = Math.floor(specialWineCount / 3) * 100;
-            htmlContent += `<div style="text-align: right; color: #e53e3e; font-weight: bold; font-size: 15px; margin-top: 10px;">促銷折抵: -NT$ ${discount}</div>`;
         }
-        
-        htmlContent += `<h4 style="margin-bottom:0; color: #22543d; text-align: right; font-size: 22px;">總額: NT$ ${order.total}</h4></div>`;
     });
-
-    container.innerHTML = htmlContent;
-    document.getElementById('total-revenue').innerText = totalRevenue.toLocaleString();
 }
 
-window.clearOrders = function() {
-    if (confirm("⚠️ 確定要清空所有的「未結帳」訂單嗎？")) {
-        db.ref('restaurant_orders').remove().then(() => alert("未結帳訂單已清空！"));
+const langNames = { en: '英', jp: '日', kr: '韓' };
+
+function renderAdminMenu() {
+    $('admin-menu-list').innerHTML = menuData.map(item => {
+        const missing = LANGS.filter(lang => isUntranslated(item, 'name', lang) || isUntranslated(item, 'desc', lang)).map(lang => langNames[lang]);
+        return `<div class="admin-menu-item" data-id="${esc(item.id)}">
+            <div><strong>${esc(item.name_zh)}</strong> ${money(item.price)}
+            <small>${esc(item.category || '未分類')}${missing.length ? `，<span class="missing">缺${missing.join('、')}文翻譯</span>` : ''}</small></div>
+            <button class="btn-outline" data-edit>編輯</button>
+            <button class="btn-danger-quiet" data-delete>刪除</button>
+        </div>`;
+    }).join('') || `<p class="empty">${menuIsLoaded() ? '目前沒有餐點，從上方表單新增第一道。' : '菜單載入中…'}</p>`;
+}
+
+const fieldInput = (type, lang) => $(`new-${type}-${lang}`);
+
+window.editMenuItem = function(itemId) {
+    const item = menuData.find(menuItem => menuItem.id === itemId);
+    if (!item) return;
+    resetTranslations();
+    editingItemId = itemId;
+    ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { fieldInput(type, lang).value = item[`${type}_${lang}`] || ''; }));
+    $('new-category').value = item.category || '熱炒';
+    $('new-price').value = item.price;
+    $('new-img').value = '';
+    $('ui-save-btn').innerText = '確認修改餐點';
+    $('ui-cancel-btn').style.display = 'block';
+    document.querySelector('.add-item-form').classList.add('editing');
+    document.querySelector('.add-item-form').scrollIntoView({ block: 'start' });
+};
+
+window.cancelEdit = function() {
+    resetTranslations();
+    editingItemId = null;
+    ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { fieldInput(type, lang).value = ''; }));
+    $('new-price').value = '';
+    $('new-img').value = '';
+    $('ui-save-btn').innerText = '儲存新餐點';
+    $('ui-cancel-btn').style.display = 'none';
+    document.querySelector('.add-item-form').classList.remove('editing');
+};
+
+window.deleteMenuItem = async function(itemId) {
+    const item = menuData.find(menuItem => menuItem.id === itemId);
+    if (!item || !await ask(`確定要刪除「${item.name_zh}」嗎？`, { ok: '刪除' })) return;
+    try {
+        await db.ref(`restaurant_menu/${item._key}`).remove();
+        if (editingItemId === itemId) cancelEdit();
+        toast('已刪除餐點');
+    } catch (error) {
+        toast(`刪除失敗：${error.message}`, true);
+    }
+};
+
+const cleanName = name => name.replace(/[\s（(].*$/, '');
+const dictionaryEntry = name => {
+    const dictionary = window.DISH_DICTIONARY || {};
+    const key = [name.trim(), cleanName(name.trim())].find(candidate => Object.hasOwn(dictionary, candidate));
+    return key ? dictionary[key] : null;
+};
+
+async function translateWithGoogle(text, lang) {
+    const target = { en: 'en', jp: 'ja', kr: 'ko' }[lang];
+    const source = (window.LOCAL_FOOD_TERMS || []).reduce((result, [local, common]) => result.replaceAll(local, common), text.trim());
+    try {
+        const response = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-TW&tl=${target}&dt=t&q=${encodeURIComponent(source)}`);
+        if (!response.ok) return '';
+        const data = await response.json();
+        const result = (data?.[0] || []).map(segment => segment[0]).join('').trim();
+        return lang === 'en' ? result.charAt(0).toUpperCase() + result.slice(1) : result;
+    } catch (error) {
+        console.warn(error);
+        return '';
     }
 }
 
-window.clearLedger = function() {
-    const pwd = prompt("⚠️ 警告：清空帳本將刪除所有營業額紀錄！請輸入老闆專屬密碼確認：");
-    if (pwd === "0905") {
-        db.ref('restaurant_ledger').remove().then(() => alert("歷史帳本與營業額已全數清空！"));
-    } else if (pwd !== null) alert("密碼錯誤，拒絕清空！");
+async function translateField(type, text) {
+    const entry = type === 'name' ? dictionaryEntry(text) : null;
+    return entry || Promise.all(LANGS.map(lang => translateWithGoogle(text, lang)));
 }
 
-function renderSalesChart() {
-    let salesData = {}; 
-    ledgerData.forEach(order => {
-        order.items.forEach(item => {
-            salesData[item.name] = (salesData[item.name] || 0) + item.quantity;
-        });
+const translations = { name: { timer: null, run: 0, pending: null }, desc: { timer: null, run: 0, pending: null } };
+
+function resetTranslations() {
+    Object.values(translations).forEach(state => {
+        clearTimeout(state.timer);
+        state.timer = null;
+        state.pending = null;
+        state.run++;
     });
+    $('translate-status').innerText = '';
+}
 
-    const labels = Object.keys(salesData);
-    const data = Object.values(salesData);
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    
-    if (salesChartInstance) salesChartInstance.destroy();
+function startTranslation(type) {
+    const state = translations[type];
+    clearTimeout(state.timer);
+    state.timer = null;
+    const run = ++state.run;
+    const text = fieldInput(type, 'zh').value;
+    $('translate-status').innerText = '翻譯中…';
+    state.pending = translateField(type, text).then(results => {
+        if (run !== state.run) return;
+        LANGS.forEach((lang, index) => { fieldInput(type, lang).value = results[index]; });
+        $('translate-status').innerText = results.every(Boolean) ? '翻譯完成，可直接修改' : '部分翻譯失敗，請手動填寫';
+        state.pending = null;
+    });
+    return state.pending;
+}
 
-    salesChartInstance = new Chart(ctx, {
-        type: 'bar', data: { labels: labels, datasets: [{ label: '總銷售數量 (依已結帳計算)', data: data, backgroundColor: 'rgba(56, 161, 105, 0.6)', borderColor: 'rgba(56, 161, 105, 1)', borderWidth: 1 }] },
-        options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+function scheduleTranslation(type) {
+    const state = translations[type];
+    clearTimeout(state.timer);
+    state.timer = null;
+    state.run++;
+    state.pending = null;
+    if (!fieldInput(type, 'zh').value.trim()) {
+        LANGS.forEach(lang => { fieldInput(type, lang).value = ''; });
+        $('translate-status').innerText = '';
+        return;
+    }
+    state.timer = setTimeout(() => startTranslation(type), 800);
+}
+
+function finishTranslations() {
+    return Promise.all(Object.entries(translations).map(([type, state]) => state.timer ? startTranslation(type) : state.pending));
+}
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+window.fixAllTranslations = async function() {
+    const button = $('translate-btn');
+    const label = button.innerText;
+    button.disabled = true;
+    let failures = 0;
+    const suggestions = [];
+    try {
+        await loadScript('dishes.js?v=3001');
+        for (const [position, item] of menuData.entries()) {
+            button.innerText = `檢查中 ${position + 1}/${menuData.length}`;
+            const changes = [];
+            for (const type of ['name', 'desc']) {
+                const entry = type === 'name' ? dictionaryEntry(item.name_zh || '') : null;
+                for (const [index, lang] of LANGS.entries()) {
+                    const field = `${type}_${lang}`;
+                    let value = entry?.[index] || '';
+                    if (!value && isUntranslated(item, type, lang) && failures < 3) {
+                        value = await translateWithGoogle(item[`${type}_zh`], lang);
+                        failures = value ? 0 : failures + 1;
+                        await wait(350);
+                    }
+                    if (value && value !== item[field]) changes.push({ field, value, old: item[field] || '' });
+                }
+            }
+            if (changes.length) suggestions.push({ item, changes });
+        }
+    } catch (error) {
+        toast(error.message, true);
+        return;
+    } finally {
+        button.innerText = label;
+        button.disabled = false;
+    }
+    if (!suggestions.length) return toast(failures >= 3 ? 'Google 翻譯暫時無法使用，請稍後再試。' : '所有翻譯都沒問題', failures >= 3);
+    const detail = `<dl>${suggestions.map(({ item, changes }, index) => `
+        <dt><label><input type="checkbox" data-suggestion="${index}" checked> ${esc(item.name_zh)}</label></dt>
+        ${changes.map(change => `<dd>${change.old ? `<del>${esc(change.old)}</del> ` : ''}${esc(change.value)}</dd>`).join('')}`).join('')}</dl>`;
+    const note = failures >= 3 ? '\nGoogle 翻譯暫時無法使用，其餘缺漏請稍後再檢查一次。' : '';
+    if (!await ask(`有 ${suggestions.length} 道餐點可以改善翻譯，取消勾選可保留原文。${note}`, { ok: '套用', detail })) return;
+    const updates = {};
+    document.querySelectorAll('[data-suggestion]:checked').forEach(box => {
+        const { item, changes } = suggestions[box.dataset.suggestion];
+        changes.forEach(change => { updates[`${item._key}/${change.field}`] = change.value; });
+    });
+    if (!Object.keys(updates).length) return;
+    try {
+        await db.ref('restaurant_menu').update(updates);
+        toast('翻譯已更新');
+    } catch (error) {
+        toast(`翻譯儲存失敗：${error.message}`, true);
+    }
+};
+
+function resizeImage(source, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+            const scale = Math.min(1, maxWidth / image.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#FFF';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        image.onerror = () => reject(new Error('無法讀取這張圖片，請改用 JPG 或 PNG'));
+        image.src = source;
     });
 }
 
-function renderAdminMenu() {
-    const container = document.getElementById('admin-menu-list');
-    if (menuData.length === 0) return container.innerHTML = "<p>目前沒有任何餐點。</p>";
-    
-    let htmlContent = '';
-    menuData.forEach((item, index) => {
-        htmlContent += `<div class="admin-menu-item">
-            <span>[${item.category || '未分類'}] ${item.name_zh} (NT$ ${item.price})</span>
-            <div class="admin-menu-actions">
-                <button class="edit-btn" onclick="editMenuItem('${item.id}')">✏️ 編輯餐點</button>
-                <button class="delete-btn" onclick="deleteMenuItem(${index})">🗑️ 刪除</button>
-            </div>
-        </div>`;
-    });
-    container.innerHTML = htmlContent;
-}
-
-window.editMenuItem = function(itemId) {
-    const item = menuData.find(i => i.id === itemId);
-    if (!item) return;
-
-    editingItemId = itemId;
-    document.getElementById('new-name-zh').value = item.name_zh || '';
-    document.getElementById('new-desc-zh').value = item.desc_zh || '';
-    document.getElementById('new-name-en').value = item.name_en || '';
-    document.getElementById('new-desc-en').value = item.desc_en || '';
-    document.getElementById('new-name-jp').value = item.name_jp || '';
-    document.getElementById('new-desc-jp').value = item.desc_jp || '';
-    document.getElementById('new-name-kr').value = item.name_kr || '';
-    document.getElementById('new-desc-kr').value = item.desc_kr || '';
-    document.getElementById('new-category').value = item.category || '熱炒';
-    document.getElementById('new-price').value = item.price;
-    document.getElementById('new-img').value = ''; 
-
-    const saveBtn = document.getElementById('ui-save-btn');
-    saveBtn.innerText = "確認修改餐點";
-    saveBtn.style.background = "#d69e2e";
-    document.getElementById('ui-cancel-btn').style.display = "block";
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-window.cancelEdit = function() {
-    editingItemId = null;
-    document.getElementById('new-name-zh').value = '';
-    document.getElementById('new-desc-zh').value = '';
-    document.getElementById('new-name-en').value = '';
-    document.getElementById('new-desc-en').value = '';
-    document.getElementById('new-name-jp').value = '';
-    document.getElementById('new-desc-jp').value = '';
-    document.getElementById('new-name-kr').value = '';
-    document.getElementById('new-desc-kr').value = '';
-    document.getElementById('new-price').value = '';
-    document.getElementById('new-img').value = '';
-    
-    const saveBtn = document.getElementById('ui-save-btn');
-    saveBtn.innerText = "儲存新餐點";
-    saveBtn.style.background = "#007BFF";
-    document.getElementById('ui-cancel-btn').style.display = "none";
-}
-
-window.deleteMenuItem = function(index) {
-    if (confirm("確定要刪除這道餐點嗎？")) {
-        menuData.splice(index, 1);
-        db.ref('restaurant_menu').set(menuData).then(() => alert("已成功刪除！")).catch(err => alert("刪除失敗：" + err));
+async function compressAndSaveImage(file) {
+    const source = URL.createObjectURL(file);
+    try {
+        return await resizeImage(source, 800, 0.8);
+    } finally {
+        URL.revokeObjectURL(source);
     }
 }
 
 window.compressAllOldImages = async function() {
-    if (!confirm("⚠️ 這會自動將所有舊的大圖片壓縮，大幅提升網頁載入速度。這需要幾秒鐘的時間，確定要執行嗎？")) return;
-    const btn = document.getElementById('compress-btn');
-    btn.innerText = "🔄 壓縮中，請稍候...";
-    btn.disabled = true;
+    const large = menuData.filter(item => (item.image_url || '').startsWith('data:image') && item.image_url.length >= 100000);
+    if (!large.length) return toast('照片都已經壓縮過了');
+    if (!await ask(`有 ${large.length} 張照片可以壓縮，壓縮後無法還原成原圖。要開始嗎？`, { ok: '開始壓縮' })) return;
+    const button = $('compress-btn');
+    const label = button.innerText;
+    button.disabled = true;
+    let failed = 0;
+    for (const [index, item] of large.entries()) {
+        button.innerText = `壓縮中 ${index + 1}/${large.length}`;
+        try {
+            const compressed = await resizeImage(item.image_url, 500, 0.6);
+            if (compressed.length < item.image_url.length) await db.ref(`restaurant_menu/${item._key}`).update({ image_url: compressed });
+        } catch (error) {
+            console.error(error);
+            failed++;
+        }
+    }
+    button.innerText = label;
+    button.disabled = false;
+    toast(failed ? `${failed} 張照片壓縮失敗，其餘已完成` : '照片壓縮完成', failed > 0);
+};
 
+window.addNewItem = async function() {
+    const button = $('ui-save-btn');
+    const file = $('new-img').files[0];
+    const price = parseInt($('new-price').value);
+    const nameZh = fieldInput('name', 'zh').value.trim();
+    if (!nameZh || !fieldInput('desc', 'zh').value.trim() || isNaN(price)) return toast('請填寫中文名稱、中文簡介與價格', true);
+    if (!editingItemId && !file) return toast('請選擇餐點圖片', true);
+    if (!menuIsLoaded()) return toast('菜單還在載入，請稍候再儲存', true);
+
+    const editing = editingItemId ? menuData.find(item => item.id === editingItemId) : null;
+    if (editingItemId && !editing) return toast('這道餐點已經被刪除', true);
+    button.disabled = true;
     try {
-        const compressPromise = (item) => {
-            return new Promise((resolve) => {
-                if (!item.image_url || !item.image_url.startsWith('data:image') || item.image_url.length < 100000) return resolve(item);
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 500; 
-                    let scaleSize = 1;
-                    if (img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
-                    canvas.width = img.width * scaleSize;
-                    canvas.height = img.height * scaleSize;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    item.image_url = canvas.toDataURL('image/jpeg', 0.6); 
-                    resolve(item);
-                };
-                img.onerror = () => resolve(item); 
-                img.src = item.image_url;
-            });
-        };
-        const updatedMenu = await Promise.all(menuData.map(item => compressPromise(item)));
-        await db.ref('restaurant_menu').set(updatedMenu);
-        alert("✅ 所有舊照片已成功壓縮！現在網頁載入速度應該會飛快了！");
-    } catch (err) {
-        alert("壓縮失敗：" + err);
-    } finally {
-        btn.innerText = "🚀 一鍵壓縮所有舊照片 (解決卡頓)";
-        btn.disabled = false;
-    }
-}
-
-function compressAndSaveImage(file, callback) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 800;
-            let scaleSize = 1;
-            if (img.width > MAX_WIDTH) scaleSize = MAX_WIDTH / img.width;
-            canvas.width = img.width * scaleSize;
-            canvas.height = img.height * scaleSize;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            callback(canvas.toDataURL('image/jpeg', 0.8));
-        }
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
-window.addNewItem = function() {
-    const nameZh = document.getElementById('new-name-zh').value;
-    const descZh = document.getElementById('new-desc-zh').value;
-    const nameEn = document.getElementById('new-name-en').value;
-    const descEn = document.getElementById('new-desc-en').value;
-    const nameJp = document.getElementById('new-name-jp').value;
-    const descJp = document.getElementById('new-desc-jp').value;
-    const nameKr = document.getElementById('new-name-kr').value;
-    const descKr = document.getElementById('new-desc-kr').value;
-    const category = document.getElementById('new-category').value;
-    const price = parseInt(document.getElementById('new-price').value);
-    const fileInput = document.getElementById('new-img');
-
-    if (!nameZh || !descZh || isNaN(price)) return alert("⚠️ 請至少填寫中文名稱、中文簡介與價格！");
-
-    if (editingItemId) {
-        const index = menuData.findIndex(i => i.id === editingItemId);
-        if (index === -1) return;
-        let updatePayload = {
-            name_zh: nameZh, desc_zh: descZh, name_en: nameEn, desc_en: descEn,
-            name_jp: nameJp, desc_jp: descJp, name_kr: nameKr, desc_kr: descKr,
-            category: category, price: price
-        };
-        if (fileInput.files[0]) {
-            compressAndSaveImage(fileInput.files[0], function(compressedImg) {
-                updatePayload.image_url = compressedImg;
-                db.ref(`restaurant_menu/${index}`).update(updatePayload).then(() => {
-                    alert(`✅ 成功更新餐點：${nameZh}！`);
-                    cancelEdit();
-                }).catch(err => alert("儲存失敗：" + err));
-            });
+        await finishTranslations();
+        const payload = { category: $('new-category').value, price };
+        ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { payload[`${type}_${lang}`] = fieldInput(type, lang).value.trim(); }));
+        if (file) payload.image_url = await compressAndSaveImage(file);
+        if (editing) {
+            await db.ref(`restaurant_menu/${editing._key}`).update(payload);
         } else {
-            db.ref(`restaurant_menu/${index}`).update(updatePayload).then(() => {
-                alert(`✅ 成功更新餐點：${nameZh}！`);
-                cancelEdit();
-            }).catch(err => alert("儲存失敗：" + err));
+            const lastKey = Math.max(-1, ...menuData.map(item => Number(item._key)).filter(Number.isInteger));
+            await db.ref(`restaurant_menu/${lastKey + 1}`).set({ id: 'A_' + Date.now(), ...payload });
         }
-    } else {
-        if (!fileInput.files[0]) return alert("⚠️ 請選擇要上傳的餐點圖片！");
-        compressAndSaveImage(fileInput.files[0], function(compressedImg) {
-            const newItem = {
-                id: "A_" + new Date().getTime(), price: price, category: category, image_url: compressedImg,
-                name_zh: nameZh, desc_zh: descZh, name_en: nameEn, desc_en: descEn,
-                name_jp: nameJp, desc_jp: descJp, name_kr: nameKr, desc_kr: descKr
-            };
-            const newIndex = menuData.length;
-            db.ref(`restaurant_menu/${newIndex}`).set(newItem).then(() => {
-                alert(`✅ 成功新增餐點：${nameZh}！`);
-                cancelEdit();
-            }).catch(err => alert("儲存失敗：" + err));
-        });
+        cancelEdit();
+        toast(editing ? `已更新「${nameZh}」` : `已新增「${nameZh}」`);
+    } catch (error) {
+        toast(`儲存失敗：${error.message}`, true);
+    } finally {
+        button.disabled = false;
     }
-}
+};
+
+$('new-category').innerHTML = Object.keys(categoriesMap).map(category => `<option>${category}</option>`).join('');
+$('new-name-zh').addEventListener('input', () => scheduleTranslation('name'));
+$('new-desc-zh').addEventListener('input', () => scheduleTranslation('desc'));
+$('ask-cancel').addEventListener('click', () => $('ask-dialog').close());
+$('menu-container').addEventListener('click', handleDishClick);
+$('cart-list').addEventListener('click', handleDishClick);
+$('dish-dialog').addEventListener('click', event => {
+    if (event.target === $('dish-dialog') || event.target.closest('[data-close]')) $('dish-dialog').close();
+    else handleDishClick(event);
+});
+$('admin-orders').addEventListener('input', event => {
+    if (event.target.dataset.field === 'cash') calcChange(event.target.closest('.order-card').dataset.key);
+});
+$('admin-orders').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const key = button.closest('.order-card').dataset.key;
+    if (button.dataset.remove) return removeOrderItem(key, Number(button.dataset.remove));
+    ({ fish: addFishToOrder, bev: addBevToOrder, quick: toggleQuickAdd, complete: completeOrder, cancel: deleteOrder })[button.dataset.do]?.(key);
+});
+$('admin-menu-list').addEventListener('click', event => {
+    const id = event.target.closest('[data-id]')?.dataset.id;
+    if (event.target.closest('[data-edit]')) editMenuItem(id);
+    if (event.target.closest('[data-delete]')) deleteMenuItem(id);
+});
+
+let offlineTimer = null;
+db.ref('.info/connected').on('value', snapshot => {
+    isConnected = snapshot.val() === true;
+    clearTimeout(offlineTimer);
+    if (isConnected) $('offline-bar').hidden = true;
+    else offlineTimer = setTimeout(() => { $('offline-bar').hidden = false; }, 4000);
+});
+
+db.ref('restaurant_orders').on('value', snapshot => {
+    savedOrders = toList(snapshot.val());
+    renderAdminOrders();
+    if (currentScreen === 'submitted-screen') renderSubmitted();
+}, error => toast(`訂單讀取失敗：${error.message}`, true));
+
+history.scrollRestoration = 'manual';
+history.replaceState({ screen: 'lang-screen' }, '');
+restoreSession();
+updateUITexts();
+listenToMenu();
