@@ -1,0 +1,37 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "restaurant_menu": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === '老闆的UID' || auth.uid === '店員的UID')"
+    },
+    "restaurant_ledger": {
+      ".read": "auth != null && (auth.uid === '老闆的UID' || auth.uid === '店員的UID')",
+      ".write": "auth != null && auth.uid === '老闆的UID'",
+      "$entry": {
+        ".write": "auth != null && (auth.uid === '老闆的UID' || auth.uid === '店員的UID') && !data.exists()"
+      }
+    },
+    "restaurant_orders": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === '老闆的UID' || auth.uid === '店員的UID')",
+      "$order": {
+        "table": {
+          ".write": "newData.isString() && newData.val().length <= 6 && $order === 'T_' + newData.val() && newData.parent().child('items').exists()"
+        },
+        "time": {
+          ".write": "newData.isString() && newData.val().length <= 40 && newData.parent().child('table').exists() && newData.parent().child('items').exists()"
+        },
+        "items": {
+          "$item": {
+            ".write": "newData.exists() && newData.parent().parent().child('table').exists() && newData.child('id').isString() && newData.child('id').val().length <= 60 && newData.child('name').isString() && newData.child('name').val().length <= 100 && newData.child('price').isNumber() && newData.child('price').val() >= 0 && newData.child('quantity').isNumber() && newData.child('quantity').val() >= 1 && newData.child('quantity').val() <= 999 && newData.child('quantity').val() % 1 === 0 && newData.child('isAddOn').isBoolean() && newData.child('addTime').isString() && newData.child('addTime').val().length <= 20 && newData.child('batchId').isString() && newData.child('batchId').val().length <= 40 && (!data.exists() || (data.child('id').val() === newData.child('id').val() && data.child('name').val() === newData.child('name').val() && data.child('price').val() === newData.child('price').val() && data.child('quantity').val() === newData.child('quantity').val() && data.child('addTime').val() === newData.child('addTime').val() && data.child('batchId').val() === newData.child('batchId').val()))",
+            "$field": {
+              ".validate": "(auth != null && (auth.uid === '老闆的UID' || auth.uid === '店員的UID')) || $field.matches(/^(id|name|price|quantity|isAddOn|addTime|batchId)$/)"
+            }
+          }
+        }
+      }
+    }
+  }
+}

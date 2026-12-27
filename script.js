@@ -207,6 +207,7 @@ const tables = ["1", "2", "3", "4-1", "4-2", "4外", "5", "6-1", "6-2", "7", "8"
 const MENU_RANGES = [["0", "7"], ["8", "19"], ["20", "39"], ["40", null]];
 const LANGS = ["en", "jp", "kr"];
 const LEDGER_PAGE = 30;
+const AUTH_SDK = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js';
 const SESSION_HOURS = 3;
 
 let menuParts = MENU_RANGES.map(() => null);
@@ -225,7 +226,7 @@ let isConnected = false;
 let isSending = false;
 let adminTab = 'orders';
 let ledgerShown = LEDGER_PAGE;
-let ledgerListening = false;
+let ledgerRef = null;
 let currentScreen = 'lang-screen';
 const scrollPositions = {};
 
@@ -260,19 +261,23 @@ function toast(message, isError) {
     toastTimer = setTimeout(() => box.hidePopover(), isError ? 5000 : 2200);
 }
 
-function ask(message, { ok = '確定', password = false } = {}) {
+function ask(message, { ok = '確定', login = false, email = '' } = {}) {
     const dialog = $('ask-dialog');
-    const input = $('ask-password');
     $('ask-message').textContent = message;
     $('ask-ok').textContent = ok;
-    input.hidden = !password;
-    input.value = '';
+    $('ask-login').hidden = !login;
+    $('ask-login').disabled = !login;
+    $('ask-email').value = email;
+    $('ask-password').value = '';
     dialog.returnValue = '';
     dialog.showModal();
-    if (password) input.focus();
+    if (login) $(email ? 'ask-password' : 'ask-email').focus();
     return new Promise(resolve => {
         dialog.addEventListener('close', () => {
-            resolve(dialog.returnValue === 'ok' ? (password ? input.value : true) : null);
+            const accepted = dialog.returnValue === 'ok';
+            const answer = login ? { email: $('ask-email').value.trim(), password: $('ask-password').value } : true;
+            $('ask-password').value = '';
+            resolve(accepted ? answer : null);
         }, { once: true });
     });
 }
@@ -727,18 +732,33 @@ function renderCart() {
     if (focused && act) $('cart-list').querySelector(`[data-id="${CSS.escape(focused)}"] [data-act="${act}"]`)?.focus();
 }
 
-function changeOrders(change) {
-    let result = null;
-    return db.ref('restaurant_orders').transaction(current => {
-        const orders = toList(current);
-        orders.forEach(order => { order.items = toList(order.items); });
-        result = change(orders);
-        return result ? orders : current;
-    }).then(({ committed }) => committed ? result : null);
-}
-
+const ordersRef = db.ref('restaurant_orders');
 const orderKey = order => order.id || `T_${order.table || ''}`;
 const findOrder = (orders, key) => orders.find(order => orderKey(order) === key);
+const orderStarted = order => order.items[0]?.batchId || '';
+
+function readOrders(snapshot) {
+    const orders = [];
+    snapshot.forEach(child => {
+        const order = child.val();
+        if (order && typeof order === 'object') orders.push({ ...order, items: toList(order.items), _key: child.key });
+    });
+    return orders.sort((a, b) => orderStarted(a) < orderStarted(b) ? -1 : orderStarted(a) > orderStarted(b) ? 1 : 0);
+}
+
+function changeOrder(key, change) {
+    const target = findOrder(savedOrders, key);
+    if (!target) return Promise.resolve(null);
+    let result = null;
+    return ordersRef.child(target._key).transaction(current => {
+        result = null;
+        if (!current || orderKey(current) !== key) return current;
+        const order = { ...current, items: toList(current.items) };
+        if (!change(order)) return current;
+        result = order;
+        return order.items.length ? order : null;
+    }).then(({ committed }) => committed ? result : null);
+}
 
 function touch(order) {
     order.time = dateTimeText();
@@ -762,20 +782,17 @@ window.checkout = async function() {
     const lines = cart.map(({ id, name, price, quantity }) => ({ id, name, price, quantity }));
 
     try {
-        const sent = await changeOrders(orders => {
-            const existing = orders.find(order => order.table === table);
-            if (existing) {
-                if (existing.items.some(item => item.batchId === batchId)) return true;
-                existing.items.push(...lines.map(line => ({ ...line, isAddOn: true, addTime, batchId })));
-                touch(existing);
-            } else {
-                const order = { id: newId('O'), table, items: lines.map(line => ({ ...line, isAddOn: false, addTime, batchId })) };
-                touch(order);
-                orders.push(order);
-            }
-            return true;
-        });
-        if (!sent) throw new Error('not committed');
+        const orders = readOrders(await ordersRef.once('value'));
+        const existing = orders.find(order => order.table === table);
+        if (!existing?.items.some(item => item.batchId === batchId)) {
+            const orderPath = existing?._key || `T_${table}`;
+            const changes = { [`${orderPath}/time`]: dateTimeText() };
+            if (orderPath === `T_${table}`) changes[`${orderPath}/table`] = table;
+            lines.forEach((line, index) => {
+                changes[`${orderPath}/items/${batchId}_${String(index).padStart(3, '0')}`] = { ...line, isAddOn: Boolean(existing), addTime, batchId };
+            });
+            await ordersRef.update(changes);
+        }
         cart = [];
         cartBatchId = '';
         cards.forEach((card, id) => { card.element.querySelector('.stepper').innerHTML = stepperHTML(id); });
@@ -826,21 +843,131 @@ function renderSubmitted() {
         <div class="grand-total"><span>${t().totalText}</span><span>NT${money(calculateOrderTotal(items))}</span></div>`;
 }
 
+async function getAuth() {
+    if (!firebase.auth) await loadScript(AUTH_SDK);
+    const auth = firebase.auth();
+    if (!getAuth.ready) {
+        getAuth.ready = new Promise(resolve => {
+            auth.onAuthStateChanged(user => {
+                resolve();
+                if (!user && isAdmin) leaveAdmin();
+            });
+        });
+    }
+    await getAuth.ready;
+    return auth;
+}
+
+function loginErrorText(error) {
+    const code = String(error.code || '');
+    if (/wrong-password|user-not-found|invalid-email|invalid-credential|invalid-login-credentials|missing-password/.test(code) || /INVALID_LOGIN_CREDENTIALS/.test(error.message)) return '信箱或密碼不對，請再試一次。';
+    if (code === 'auth/too-many-requests') return '密碼錯太多次，請過幾分鐘再試。';
+    if (code === 'auth/user-disabled') return '這個帳號已經停用。';
+    if (code === 'auth/network-request-failed') return '連不上網路，請檢查網路後再試一次。';
+    if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') return 'Firebase 還沒有開啟「電子郵件/密碼」登入。';
+    return `登入失敗：${error.message}`;
+}
+
+const isDenied = error => /permission[_ ]denied/i.test(`${error.code} ${error.message}`);
+const canReadLedger = () => db.ref('restaurant_ledger').limitToLast(1).once('value');
+
+const LOGIN_EMAIL = 'stir-fry-admin-email';
+function lastEmail() {
+    try {
+        return localStorage.getItem(LOGIN_EMAIL) || '';
+    } catch (error) {
+        return '';
+    }
+}
+
+function rememberEmail(email) {
+    try {
+        localStorage.setItem(LOGIN_EMAIL, email);
+    } catch (error) {
+        console.warn(error);
+    }
+}
+
+async function askLogin(message, ok, email, signIn) {
+    let notice = '';
+    while (true) {
+        const login = await ask(notice ? `${notice}\n${message}` : message, { login: true, ok, email });
+        if (!login) return false;
+        email = login.email;
+        try {
+            await signIn(login);
+            return true;
+        } catch (error) {
+            console.warn(error);
+            notice = isDenied(error) ? '這個帳號沒有權限，請換一個帳號。' : loginErrorText(error);
+        }
+    }
+}
+
+let isLoggingIn = false;
 window.adminLogin = async function() {
-    const password = await ask('請輸入管理員密碼', { password: true, ok: '登入' });
-    if (password === null) return;
-    if (password !== '0000') return toast('密碼錯誤', true);
+    if (isLoggingIn) return;
+    isLoggingIn = true;
+    try {
+        const auth = await getAuth();
+        if (auth.currentUser) {
+            try {
+                await canReadLedger();
+                return enterAdmin();
+            } catch (error) {
+                if (!isDenied(error)) throw error;
+                await auth.signOut();
+            }
+        }
+        const entered = await askLogin('請用管理員帳號登入', '登入', lastEmail(), async ({ email, password }) => {
+            await auth.signInWithEmailAndPassword(email, password);
+            try {
+                await canReadLedger();
+            } catch (error) {
+                await auth.signOut();
+                throw error;
+            }
+            rememberEmail(email);
+        });
+        if (entered) enterAdmin();
+    } catch (error) {
+        console.error(error);
+        toast(`無法登入：${error.message}`, true);
+    } finally {
+        isLoggingIn = false;
+    }
+};
+
+function enterAdmin() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
     listenToLedger();
     showScreen('admin-screen');
     if (menuIsLoaded()) fillMissingTranslations();
-};
+}
 
-window.logoutAdmin = function() {
+function leaveAdmin() {
     isAdmin = false;
-    showScreen('lang-screen');
+    ledgerRef?.off();
+    ledgerRef = null;
+    ledgerData = [];
+    $('filtered-ledger-list').innerHTML = '';
+    $('filtered-total-revenue').innerText = '0';
+    $('filtered-count').innerText = '';
+    salesChartInstance?.destroy();
+    salesChartInstance = null;
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    if (['admin-screen', 'ledger-screen'].includes(currentScreen)) showScreen('lang-screen');
+}
+
+window.logoutAdmin = async function() {
+    leaveAdmin();
+    try {
+        await (await getAuth()).signOut();
+    } catch (error) {
+        toast(`登出失敗：${error.message}`, true);
+    }
 };
 
 window.switchAdminTab = function(tab) {
@@ -975,27 +1102,25 @@ window.toggleQuickAdd = function(key) {
     panel.hidden = !panel.hidden;
 };
 
-async function runOrderChange(change, successMessage) {
+async function runOrderChange(key, change, successMessage) {
     if (!isConnected) {
         toast('網路已中斷，請等連線恢復後再試。', true);
         return null;
     }
     try {
-        const result = await changeOrders(change);
+        const result = await changeOrder(key, change);
         if (!result) toast('這筆訂單剛剛有變動，請確認後再試一次。', true);
         else if (successMessage) toast(successMessage);
         return result;
     } catch (error) {
-        toast(`儲存失敗：${error.message}`, true);
+        toast(isDenied(error) ? '沒有權限，請登出後重新登入。' : `儲存失敗：${error.message}`, true);
         return null;
     }
 }
 
 function addStaffItem(key, item) {
     const line = { ...item, isAddOn: true, addTime: timeText(), batchId: newId('B') };
-    return runOrderChange(orders => {
-        const order = findOrder(orders, key);
-        if (!order) return null;
+    return runOrderChange(key, order => {
         order.items.push(line);
         touch(order);
         return true;
@@ -1026,24 +1151,24 @@ window.addBevToOrder = async function(key) {
 window.removeOrderItem = async function(key, itemIndex) {
     const target = findOrder(savedOrders, key)?.items[itemIndex];
     if (!target || !await ask(`確定要刪除「${target.name} × ${target.quantity}」嗎？`, { ok: '刪除' })) return;
-    await runOrderChange(orders => {
-        const order = findOrder(orders, key);
-        const item = order?.items[itemIndex];
+    await runOrderChange(key, order => {
+        const item = order.items[itemIndex];
         if (!item || item.name !== target.name || item.quantity !== target.quantity || item.batchId !== target.batchId) return null;
         order.items.splice(itemIndex, 1);
-        if (order.items.length) touch(order);
-        else orders.splice(orders.indexOf(order), 1);
+        touch(order);
         return true;
     }, '已刪除');
 };
 
-function takeOrder(key, expectedTotal) {
-    return runOrderChange(orders => {
-        const order = findOrder(orders, key);
-        if (!order || calculateOrderTotal(order.items) !== expectedTotal) return null;
-        orders.splice(orders.indexOf(order), 1);
-        return order;
+async function takeOrder(key, expectedTotal) {
+    let taken = null;
+    const removed = await runOrderChange(key, order => {
+        if (calculateOrderTotal(order.items) !== expectedTotal) return false;
+        taken = { ...order };
+        order.items = [];
+        return true;
     });
+    return removed && taken;
 }
 
 window.completeOrder = async function(key) {
@@ -1062,15 +1187,13 @@ window.completeOrder = async function(key) {
         await db.ref('restaurant_ledger').push(paid);
         toast('結帳成功，已寫入帳本');
     } catch (error) {
-        await changeOrders(orders => {
-            delete paid.paidTime;
-            delete paid.paidTimestamp;
-            const existing = orders.find(savedOrder => savedOrder.table === paid.table);
-            if (existing) {
-                existing.items.unshift(...paid.items);
-                touch(existing);
-            } else orders.push(paid);
-            return true;
+        delete paid.paidTime;
+        delete paid.paidTimestamp;
+        const path = findOrder(savedOrders, orderKey(paid))?._key || `T_${paid.table}`;
+        await ordersRef.child(path).transaction(current => {
+            const restored = current ? { ...current, items: [...paid.items, ...toList(current.items)] } : { ...paid };
+            touch(restored);
+            return restored;
         });
         toast(`寫入帳本失敗，訂單已放回未結帳：${error.message}`, true);
     }
@@ -1086,7 +1209,7 @@ window.clearOrders = async function() {
     if (!savedOrders.length) return toast('目前沒有未結帳的訂單');
     if (!await ask(`確定要清空全部 ${savedOrders.length} 筆未結帳訂單嗎？\n清空後無法復原。`, { ok: '全部清空' })) return;
     try {
-        await db.ref('restaurant_orders').remove();
+        await ordersRef.remove();
         toast('未結帳訂單已清空');
     } catch (error) {
         toast(`清空失敗：${error.message}`, true);
@@ -1105,9 +1228,9 @@ function paidAt(order, key) {
 }
 
 function listenToLedger() {
-    if (ledgerListening) return;
-    ledgerListening = true;
-    db.ref('restaurant_ledger').on('value', snapshot => {
+    if (ledgerRef) return;
+    ledgerRef = db.ref('restaurant_ledger');
+    ledgerRef.on('value', snapshot => {
         ledgerData = [];
         snapshot.forEach(child => {
             const order = child.val();
@@ -1116,7 +1239,10 @@ function listenToLedger() {
         ledgerData.sort((a, b) => b._paidAt - a._paidAt);
         if (currentScreen === 'ledger-screen') renderLedger();
         if (currentScreen === 'admin-screen' && adminTab === 'sales') renderSalesChart();
-    }, error => toast(`帳本讀取失敗：${error.message}`, true));
+    }, error => {
+        ledgerRef = null;
+        if (isAdmin) toast(`帳本讀取失敗：${error.message}`, true);
+    });
 }
 
 window.openLedger = function() {
@@ -1180,14 +1306,20 @@ function renderLedger() {
 }
 
 window.clearLedger = async function() {
-    const password = await ask('清空帳本會刪除所有營業額紀錄，無法復原。\n請輸入老闆專屬密碼：', { password: true, ok: '清空帳本' });
-    if (password === null) return;
-    if (password !== '0905') return toast('密碼錯誤，帳本沒有變動', true);
+    let owner = null;
     try {
-        await db.ref('restaurant_ledger').remove();
-        toast('帳本已清空');
+        const auth = await getAuth();
+        await askLogin('清空帳本會刪除所有營業額紀錄，無法復原。\n請輸入老闆的帳號和密碼：', '清空帳本', auth.currentUser?.email || '', async ({ email, password }) => {
+            owner = owner || firebase.initializeApp(firebaseConfig, newId('owner'));
+            await owner.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+            await owner.auth().signInWithEmailAndPassword(email, password);
+            await owner.database().ref('restaurant_ledger').remove();
+            toast('帳本已清空');
+        });
     } catch (error) {
         toast(`清空失敗：${error.message}`, true);
+    } finally {
+        owner?.delete();
     }
 };
 
@@ -1512,8 +1644,8 @@ db.ref('.info/connected').on('value', snapshot => {
     else offlineTimer = setTimeout(() => { $('offline-bar').hidden = false; }, 4000);
 });
 
-db.ref('restaurant_orders').on('value', snapshot => {
-    savedOrders = toList(snapshot.val());
+ordersRef.on('value', snapshot => {
+    savedOrders = readOrders(snapshot);
     renderAdminOrders();
     if (currentScreen === 'submitted-screen') renderSubmitted();
 }, error => toast(`訂單讀取失敗：${error.message}`, true));
