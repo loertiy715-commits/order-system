@@ -7,11 +7,11 @@
     <title>真海味熱炒｜點餐</title>
     <link rel="preconnect" href="https://bananaorder-default-rtdb.asia-southeast1.firebasedatabase.app">
     <link rel="preload" href="fonts/sign.woff2?v=3003" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3004">
+    <link rel="stylesheet" href="style.css?v=3005">
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script defer src="translator.js?v=3004"></script>
-    <script defer src="script.js?v=3004"></script>
+    <script defer src="script.js?v=3005"></script>
 </head>
 <body>
     <div id="offline-bar" role="status" hidden></div>
@@ -207,7 +207,12 @@
     <dialog id="ask-dialog">
         <form method="dialog">
             <p id="ask-message"></p>
-            <input id="ask-password" type="password" inputmode="numeric" autocomplete="off" aria-labelledby="ask-message">
+            <fieldset id="ask-login" hidden disabled>
+                <label for="ask-email">電子信箱</label>
+                <input id="ask-email" type="email" autocomplete="username" required>
+                <label for="ask-password">密碼</label>
+                <input id="ask-password" type="password" autocomplete="current-password" required>
+            </fieldset>
             <div class="form-actions">
                 <button type="button" id="ask-cancel" class="btn-quiet">取消</button>
                 <button type="submit" value="ok" id="ask-ok" class="btn-primary">確定</button>
