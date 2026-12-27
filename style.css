@@ -200,8 +200,9 @@ dialog::backdrop { background: rgb(35 26 23 / .55); }
 #dish-dialog .btn-quiet { width: 100%; margin-top: 14px; }
 #ask-dialog form { padding: 22px; }
 #ask-message { white-space: pre-line; font-weight: 600; }
-#ask-login { border: 0; padding: 0; margin: 14px 0 0; }
-#ask-login input { width: 100%; margin: 4px 0 12px; }
+#ask-login, #ask-pin-box { border: 0; padding: 0; margin: 14px 0 0; }
+#ask-login input, #ask-pin-box input { width: 100%; margin: 4px 0 12px; }
+.btn-link { min-height: 44px; padding: 0; background: none; color: var(--ink-2); text-decoration: underline; }
 
 #toast {
     position: fixed;

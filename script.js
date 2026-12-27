@@ -261,7 +261,7 @@ function toast(message, isError) {
     toastTimer = setTimeout(() => box.hidePopover(), isError ? 5000 : 2200);
 }
 
-function ask(message, { ok = '確定', login = false, email = '' } = {}) {
+function ask(message, { ok = '確定', login = false, email = '', pin = false, canUseAccount = false } = {}) {
     const dialog = $('ask-dialog');
     $('ask-message').textContent = message;
     $('ask-ok').textContent = ok;
@@ -269,14 +269,22 @@ function ask(message, { ok = '確定', login = false, email = '' } = {}) {
     $('ask-login').disabled = !login;
     $('ask-email').value = email;
     $('ask-password').value = '';
+    $('ask-pin-box').hidden = !pin;
+    $('ask-pin-box').disabled = !pin;
+    $('ask-use-account').hidden = !canUseAccount;
+    $('ask-pin').value = '';
     dialog.returnValue = '';
     dialog.showModal();
     if (login) $(email ? 'ask-password' : 'ask-email').focus();
+    if (pin) $('ask-pin').focus();
     return new Promise(resolve => {
         dialog.addEventListener('close', () => {
-            const accepted = dialog.returnValue === 'ok';
-            const answer = login ? { email: $('ask-email').value.trim(), password: $('ask-password').value } : true;
+            const accepted = dialog.returnValue === 'ok' || dialog.returnValue === 'account';
+            let answer = true;
+            if (login) answer = { email: $('ask-email').value.trim(), password: $('ask-password').value };
+            if (pin) answer = { pin: $('ask-pin').value.trim(), useAccount: dialog.returnValue === 'account' };
             $('ask-password').value = '';
+            $('ask-pin').value = '';
             resolve(accepted ? answer : null);
         }, { once: true });
     });
@@ -872,21 +880,56 @@ const isDenied = error => /permission[_ ]denied/i.test(`${error.code} ${error.me
 const canReadLedger = () => db.ref('restaurant_ledger').limitToLast(1).once('value');
 
 const LOGIN_EMAIL = 'stir-fry-admin-email';
-function lastEmail() {
+const QUICK_PIN = 'stir-fry-admin-pin';
+
+function readDevice(name) {
     try {
-        return localStorage.getItem(LOGIN_EMAIL) || '';
+        return localStorage.getItem(name) || '';
     } catch (error) {
         return '';
     }
 }
 
-function rememberEmail(email) {
+function saveDevice(name, value) {
     try {
-        localStorage.setItem(LOGIN_EMAIL, email);
+        if (value) localStorage.setItem(name, value);
+        else localStorage.removeItem(name);
     } catch (error) {
         console.warn(error);
     }
+    return readDevice(name) === value;
 }
+
+async function askQuickPin() {
+    let message = '請輸入簡易密碼';
+    while (true) {
+        const answer = await ask(message, { pin: true, canUseAccount: true, ok: '進入後台' });
+        if (!answer) return null;
+        if (answer.useAccount) return 'account';
+        if (answer.pin === readDevice(QUICK_PIN)) return 'ok';
+        message = '簡易密碼不對，請再試一次。';
+    }
+}
+
+function showQuickPinState() {
+    const active = Boolean(readDevice(QUICK_PIN));
+    $('ui-quick-pin').innerText = active ? '停用簡易密碼' : '設定簡易密碼';
+    $('ui-logout-admin').innerText = active ? '鎖定並返回首頁' : '登出並返回首頁';
+}
+
+window.setQuickPin = async function() {
+    if (readDevice(QUICK_PIN)) {
+        if (!await ask('停用後，這台裝置按「登出」就要重新輸入信箱和密碼。\n確定要停用簡易密碼嗎？', { ok: '停用' })) return;
+        saveDevice(QUICK_PIN, '');
+        toast('簡易密碼已停用');
+    } else {
+        const answer = await ask('設定後，這台裝置只要輸入簡易密碼就能進後台。\n只在自己人用的裝置設定，不要設在客人會拿到的裝置。', { pin: true, ok: '設定' });
+        if (!answer?.pin) return;
+        if (!saveDevice(QUICK_PIN, answer.pin)) return toast('這個瀏覽器無法記住簡易密碼，請不要使用無痕模式。', true);
+        toast('簡易密碼設定好了');
+    }
+    showQuickPinState();
+};
 
 async function askLogin(message, ok, email, signIn) {
     let notice = '';
@@ -910,7 +953,9 @@ window.adminLogin = async function() {
     isLoggingIn = true;
     try {
         const auth = await getAuth();
-        if (auth.currentUser) {
+        const unlocked = auth.currentUser && readDevice(QUICK_PIN) ? await askQuickPin() : 'ok';
+        if (!unlocked) return;
+        if (auth.currentUser && unlocked === 'ok') {
             try {
                 await canReadLedger();
                 return enterAdmin();
@@ -919,7 +964,7 @@ window.adminLogin = async function() {
                 await auth.signOut();
             }
         }
-        const entered = await askLogin('請用管理員帳號登入', '登入', lastEmail(), async ({ email, password }) => {
+        const entered = await askLogin('請用管理員帳號登入', '登入', readDevice(LOGIN_EMAIL), async ({ email, password }) => {
             await auth.signInWithEmailAndPassword(email, password);
             try {
                 await canReadLedger();
@@ -927,7 +972,7 @@ window.adminLogin = async function() {
                 await auth.signOut();
                 throw error;
             }
-            rememberEmail(email);
+            saveDevice(LOGIN_EMAIL, email);
         });
         if (entered) enterAdmin();
     } catch (error) {
@@ -942,6 +987,7 @@ function enterAdmin() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
+    showQuickPinState();
     listenToLedger();
     showScreen('admin-screen');
     if (menuIsLoaded()) fillMissingTranslations();
@@ -963,6 +1009,7 @@ function leaveAdmin() {
 
 window.logoutAdmin = async function() {
     leaveAdmin();
+    if (readDevice(QUICK_PIN)) return;
     try {
         await (await getAuth()).signOut();
     } catch (error) {
@@ -1614,6 +1661,7 @@ $('new-desc-zh').addEventListener('input', () => scheduleTranslation('desc'));
     else delete manualFields[`${type}_${lang}`];
 })));
 $('ask-cancel').addEventListener('click', () => $('ask-dialog').close());
+$('ask-use-account').addEventListener('click', () => $('ask-dialog').close('account'));
 $('menu-container').addEventListener('click', handleDishClick);
 $('cart-list').addEventListener('click', handleDishClick);
 $('dish-dialog').addEventListener('click', event => {
