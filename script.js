@@ -1,5 +1,5 @@
 const firebaseConfig = {
-    apiKey: "AIzaSyBdD-WLkR8qv3PwH5olNCBiAi5wU_ojdfA",
+    apiKey: "AIzaSyBdD-WlkR8qv3PwH5olNCBiAi5wU_ojdfA",
     authDomain: "bananaorder.firebaseapp.com",
     databaseURL: "https://bananaorder-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "bananaorder",
