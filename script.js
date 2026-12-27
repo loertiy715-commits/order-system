@@ -261,7 +261,7 @@ function toast(message, isError) {
     toastTimer = setTimeout(() => box.hidePopover(), isError ? 5000 : 2200);
 }
 
-function ask(message, { ok = '確定', login = false, email = '', pin = false, canUseAccount = false } = {}) {
+function ask(message, { ok = '確定', login = false, email = '', pin = false } = {}) {
     const dialog = $('ask-dialog');
     $('ask-message').textContent = message;
     $('ask-ok').textContent = ok;
@@ -271,7 +271,6 @@ function ask(message, { ok = '確定', login = false, email = '', pin = false, c
     $('ask-password').value = '';
     $('ask-pin-box').hidden = !pin;
     $('ask-pin-box').disabled = !pin;
-    $('ask-use-account').hidden = !canUseAccount;
     $('ask-pin').value = '';
     dialog.returnValue = '';
     dialog.showModal();
@@ -872,7 +871,8 @@ function loginErrorText(error) {
     if (code === 'auth/too-many-requests') return '密碼錯太多次，請過幾分鐘再試。';
     if (code === 'auth/user-disabled') return '這個帳號已經停用。';
     if (code === 'auth/network-request-failed') return '連不上網路，請檢查網路後再試一次。';
-    if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') return 'Firebase 還沒有開啟「電子郵件/密碼」登入。';
+    if (code === 'auth/admin-restricted-operation') return 'Firebase 還沒有開啟「匿名」登入。';
+    if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') return 'Firebase 還沒有開啟這種登入方式。';
     return `登入失敗：${error.message}`;
 }
 
@@ -880,7 +880,6 @@ const isDenied = error => /permission[_ ]denied/i.test(`${error.code} ${error.me
 const canReadLedger = () => db.ref('restaurant_ledger').limitToLast(1).once('value');
 
 const LOGIN_EMAIL = 'stir-fry-admin-email';
-const QUICK_PIN = 'stir-fry-admin-pin';
 
 function readDevice(name) {
     try {
@@ -892,44 +891,46 @@ function readDevice(name) {
 
 function saveDevice(name, value) {
     try {
-        if (value) localStorage.setItem(name, value);
-        else localStorage.removeItem(name);
+        localStorage.setItem(name, value);
     } catch (error) {
         console.warn(error);
     }
-    return readDevice(name) === value;
 }
 
-async function askQuickPin() {
-    let message = '請輸入簡易密碼';
+const staffAccess = user => db.ref(`staff_access/${user.uid}`);
+
+async function unlockWithPin(auth, pin) {
+    const returning = Boolean(auth.currentUser);
+    if (!returning) await auth.signInAnonymously();
+    try {
+        await staffAccess(auth.currentUser).set(pin);
+        await canReadLedger();
+    } catch (error) {
+        if (!returning || !isDenied(error)) throw error;
+        await auth.signOut();
+        await unlockWithPin(auth, pin);
+    }
+}
+
+async function askPin(auth) {
+    let message = '請輸入管理員密碼';
     while (true) {
-        const answer = await ask(message, { pin: true, canUseAccount: true, ok: '進入後台' });
+        const answer = await ask(message, { pin: true, ok: '登入' });
         if (!answer) return null;
         if (answer.useAccount) return 'account';
-        if (answer.pin === readDevice(QUICK_PIN)) return 'ok';
-        message = '簡易密碼不對，請再試一次。';
+        if (!isConnected) {
+            message = '網路已中斷，請等連線恢復後再試一次。';
+            continue;
+        }
+        try {
+            await unlockWithPin(auth, answer.pin);
+            return 'ok';
+        } catch (error) {
+            console.warn(error);
+            message = isDenied(error) ? '密碼不對，請再試一次。' : loginErrorText(error);
+        }
     }
 }
-
-function showQuickPinState() {
-    const active = Boolean(readDevice(QUICK_PIN));
-    $('ui-quick-pin').innerText = active ? '停用簡易密碼' : '設定簡易密碼';
-    $('ui-logout-admin').innerText = active ? '鎖定並返回首頁' : '登出並返回首頁';
-}
-
-window.setQuickPin = async function() {
-    if (readDevice(QUICK_PIN)) {
-        if (!await ask('停用後，這台裝置按「登出」就要重新輸入信箱和密碼。\n確定要停用簡易密碼嗎？', { ok: '停用' })) return;
-        saveDevice(QUICK_PIN, '');
-        toast('簡易密碼已停用');
-    } else {
-        const answer = await ask('設定後，這台裝置只要輸入簡易密碼就能進後台。\n只在自己人用的裝置設定，不要設在客人會拿到的裝置。', { pin: true, ok: '設定' });
-        if (!answer?.pin) return;
-        if (!saveDevice(QUICK_PIN, answer.pin)) return toast('這個瀏覽器無法記住簡易密碼，請不要使用無痕模式。', true);
-        toast('簡易密碼設定好了');
-    }
-    showQuickPinState();
-};
 
 async function askLogin(message, ok, email, signIn) {
     let notice = '';
@@ -953,18 +954,10 @@ window.adminLogin = async function() {
     isLoggingIn = true;
     try {
         const auth = await getAuth();
-        const unlocked = auth.currentUser && readDevice(QUICK_PIN) ? await askQuickPin() : 'ok';
-        if (!unlocked) return;
-        if (auth.currentUser && unlocked === 'ok') {
-            try {
-                await canReadLedger();
-                return enterAdmin();
-            } catch (error) {
-                if (!isDenied(error)) throw error;
-                await auth.signOut();
-            }
-        }
-        const entered = await askLogin('請用管理員帳號登入', '登入', readDevice(LOGIN_EMAIL), async ({ email, password }) => {
+        const answer = await askPin(auth);
+        if (!answer) return;
+        if (answer === 'ok') return enterAdmin();
+        const entered = await askLogin('請用老闆帳號登入', '登入', readDevice(LOGIN_EMAIL), async ({ email, password }) => {
             await auth.signInWithEmailAndPassword(email, password);
             try {
                 await canReadLedger();
@@ -987,7 +980,6 @@ function enterAdmin() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
-    showQuickPinState();
     listenToLedger();
     showScreen('admin-screen');
     if (menuIsLoaded()) fillMissingTranslations();
@@ -1009,9 +1001,11 @@ function leaveAdmin() {
 
 window.logoutAdmin = async function() {
     leaveAdmin();
-    if (readDevice(QUICK_PIN)) return;
     try {
-        await (await getAuth()).signOut();
+        const auth = await getAuth();
+        if (!auth.currentUser) return;
+        await staffAccess(auth.currentUser).remove();
+        if (!auth.currentUser.isAnonymous) await auth.signOut();
     } catch (error) {
         toast(`登出失敗：${error.message}`, true);
     }
@@ -1356,7 +1350,7 @@ window.clearLedger = async function() {
     let owner = null;
     try {
         const auth = await getAuth();
-        await askLogin('清空帳本會刪除所有營業額紀錄，無法復原。\n請輸入老闆的帳號和密碼：', '清空帳本', auth.currentUser?.email || '', async ({ email, password }) => {
+        await askLogin('清空帳本會刪除所有營業額紀錄，無法復原。\n請輸入老闆的帳號和密碼：', '清空帳本', auth.currentUser?.email || readDevice(LOGIN_EMAIL), async ({ email, password }) => {
             owner = owner || firebase.initializeApp(firebaseConfig, newId('owner'));
             await owner.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
             await owner.auth().signInWithEmailAndPassword(email, password);
