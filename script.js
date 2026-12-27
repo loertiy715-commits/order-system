@@ -260,11 +260,10 @@ function toast(message, isError) {
     toastTimer = setTimeout(() => box.hidePopover(), isError ? 5000 : 2200);
 }
 
-function ask(message, { ok = '確定', password = false, detail = '' } = {}) {
+function ask(message, { ok = '確定', password = false } = {}) {
     const dialog = $('ask-dialog');
     const input = $('ask-password');
     $('ask-message').textContent = message;
-    $('ask-detail').innerHTML = detail;
     $('ask-ok').textContent = ok;
     input.hidden = !password;
     input.value = '';
@@ -325,12 +324,7 @@ window.addEventListener('popstate', event => {
     showScreen(target, true);
 });
 
-function localized(item, field) {
-    const zh = (item[`${field}_zh`] || '').trim();
-    if (currentLang === 'zh') return { main: zh, sub: '' };
-    if (isUntranslated(item, field, currentLang)) return { main: zh, sub: '' };
-    return { main: item[`${field}_${currentLang}`].trim(), sub: zh };
-}
+const langIndex = lang => LANGS.indexOf(lang);
 
 function isUntranslated(item, field, lang) {
     const zh = (item[`${field}_zh`] || '').trim();
@@ -339,12 +333,41 @@ function isUntranslated(item, field, lang) {
     return Boolean(zh) && (!value || value.startsWith('翻譯中') || allChinese);
 }
 
+const isManual = (item, field, lang) => Boolean(item.manual?.[`${field}_${lang}`]) && Boolean((item[`${field}_${lang}`] || '').trim());
+
+function builtInTranslation(field, zh) {
+    if (!zh || !window.MenuTranslator) return null;
+    return field === 'name' ? MenuTranslator.name(zh) : MenuTranslator.description(zh);
+}
+
+function translated(item, field, lang) {
+    const stored = (item[`${field}_${lang}`] || '').trim();
+    if (isManual(item, field, lang)) return stored;
+    const builtIn = builtInTranslation(field, item[`${field}_zh`]);
+    if (builtIn) return builtIn[langIndex(lang)];
+    return isUntranslated(item, field, lang) ? '' : stored;
+}
+
+function localized(item, field) {
+    const zh = (item[`${field}_zh`] || '').trim();
+    const main = currentLang === 'zh' ? '' : translated(item, field, currentLang);
+    return main ? { main, sub: zh } : { main: zh, sub: '' };
+}
+
+function dishDescription(item) {
+    const zh = (item.desc_zh || '').trim();
+    if (!zh || (item.name_zh || '').includes(zh)) return '';
+    const text = currentLang === 'zh' ? zh : translated(item, 'desc', currentLang);
+    return text.toLowerCase() === localized(item, 'name').main.toLowerCase() ? '' : text;
+}
+
 function orderItemName(orderItem) {
     const menuItem = menuData.find(item => item.id === orderItem.id);
     if (menuItem && menuItem.name_zh === orderItem.name) return localized(menuItem, 'name');
     const extra = extraItems[orderItem.name];
     if (extra && currentLang !== 'zh') return { main: extra[currentLang], sub: orderItem.name };
-    return { main: orderItem.name, sub: '' };
+    const builtIn = currentLang === 'zh' ? null : builtInTranslation('name', orderItem.name);
+    return builtIn ? { main: builtIn[langIndex(currentLang)], sub: orderItem.name } : { main: orderItem.name, sub: '' };
 }
 
 const nameHTML = ({ main, sub }) => `${esc(main)}${sub ? `<small lang="zh-TW">${esc(sub)}</small>` : ''}`;
@@ -480,7 +503,10 @@ function listenToMenu() {
             menuParts[index] = part;
             received[index] = true;
             applyMenu();
-            if (received.every(Boolean)) writeMenuCache();
+            if (received.every(Boolean)) {
+                writeMenuCache();
+                fillMissingTranslations();
+            }
         }, error => toast(`菜單讀取失敗：${error.message}`, true));
     });
     readMenuCache().then(cached => {
@@ -538,7 +564,7 @@ function dishCard(item) {
         imageObserver.observe(card.element);
     }
     const name = localized(item, 'name');
-    const desc = localized(item, 'desc');
+    const desc = dishDescription(item);
     const signature = JSON.stringify([currentLang, name, desc, item.price]);
     if (card.signature !== signature) {
         card.signature = signature;
@@ -546,7 +572,7 @@ function dishCard(item) {
         card.element.querySelector('.menu-info').innerHTML = `
             <h4 class="dish-main-name">${esc(name.main)}</h4>
             ${name.sub ? `<span class="dish-sub-name" lang="zh-TW">${esc(name.sub)}</span>` : ''}
-            <p class="dish-desc">${esc(desc.main)}</p>
+            <p class="dish-desc">${esc(desc)}</p>
             <div class="dish-foot"><span class="price">${money(item.price)}</span><div class="stepper">${stepperHTML(item.id)}</div></div>`;
     }
     return card.element;
@@ -662,14 +688,14 @@ async function showDish(id) {
     const item = menuData.find(menuItem => menuItem.id === id);
     const dialog = $('dish-dialog');
     const name = localized(item, 'name');
-    const desc = localized(item, 'desc');
+    const desc = dishDescription(item);
     const url = await imageUrl(item);
     dialog.innerHTML = `
         ${url ? `<img src="${esc(url)}" alt="${esc(name.main)}">` : ''}
         <div class="dish-full">
             <h2>${esc(name.main)}</h2>
             ${name.sub ? `<span class="dish-sub-name" lang="zh-TW">${esc(name.sub)}</span>` : ''}
-            <p>${esc(desc.main)}</p>
+            <p>${esc(desc)}</p>
             <div class="dish-foot"><span class="price">${money(item.price)}</span><div class="stepper" data-id="${esc(id)}">${stepperHTML(id)}</div></div>
             <button class="btn-quiet" data-close>${t().close}</button>
         </div>`;
@@ -807,9 +833,9 @@ window.adminLogin = async function() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
-    loadScript('dishes.js?v=3003').catch(error => console.warn(error));
     listenToLedger();
     showScreen('admin-screen');
+    if (menuIsLoaded()) fillMissingTranslations();
 };
 
 window.logoutAdmin = function() {
@@ -1203,10 +1229,11 @@ const langNames = { en: '英', jp: '日', kr: '韓' };
 
 function renderAdminMenu() {
     $('admin-menu-list').innerHTML = menuData.map(item => {
-        const missing = LANGS.filter(lang => isUntranslated(item, 'name', lang) || isUntranslated(item, 'desc', lang)).map(lang => langNames[lang]);
+        const missing = LANGS.filter(lang => ['name', 'desc'].some(field => item[`${field}_zh`] && !translated(item, field, lang))).map(lang => langNames[lang]);
         return `<div class="admin-menu-item" data-id="${esc(item.id)}">
             <div><strong>${esc(item.name_zh)}</strong> ${money(item.price)}
-            <small>${esc(item.category || '未分類')}${missing.length ? `，<span class="missing">缺${missing.join('、')}文翻譯</span>` : ''}</small></div>
+            <small>${esc(item.category || '未分類')}${missing.length ? `，<span class="missing">缺${missing.join('、')}文翻譯</span>` : ''}</small>
+            <small class="dish-translations">${LANGS.map(lang => `<span lang="${uiTexts[lang].htmlLang}">${esc(translated(item, 'name', lang))}</span>`).join('')}</small></div>
             <button class="btn-outline" data-edit>編輯</button>
             <button class="btn-danger-quiet" data-delete>刪除</button>
         </div>`;
@@ -1220,7 +1247,8 @@ window.editMenuItem = function(itemId) {
     if (!item) return;
     resetTranslations();
     editingItemId = itemId;
-    ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { fieldInput(type, lang).value = item[`${type}_${lang}`] || ''; }));
+    ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { fieldInput(type, lang).value = lang === 'zh' ? item[`${type}_zh`] || '' : translated(item, type, lang); }));
+    manualFields = { ...item.manual };
     $('new-category').value = item.category || '熱炒';
     $('new-price').value = item.price;
     $('new-img').value = '';
@@ -1233,6 +1261,7 @@ window.editMenuItem = function(itemId) {
 window.cancelEdit = function() {
     resetTranslations();
     editingItemId = null;
+    manualFields = {};
     ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { fieldInput(type, lang).value = ''; }));
     $('new-price').value = '';
     $('new-img').value = '';
@@ -1253,12 +1282,7 @@ window.deleteMenuItem = async function(itemId) {
     }
 };
 
-const cleanName = name => name.replace(/[\s（(].*$/, '');
-const dictionaryEntry = name => {
-    const dictionary = window.DISH_DICTIONARY || {};
-    const key = [name.trim(), cleanName(name.trim())].find(candidate => Object.hasOwn(dictionary, candidate));
-    return key ? dictionary[key] : null;
-};
+let manualFields = {};
 
 async function translateWithGoogle(text, lang) {
     const target = { en: 'en', jp: 'ja', kr: 'ko' }[lang];
@@ -1276,8 +1300,7 @@ async function translateWithGoogle(text, lang) {
 }
 
 async function translateField(type, text) {
-    const entry = type === 'name' ? dictionaryEntry(text) : null;
-    return entry || Promise.all(LANGS.map(lang => translateWithGoogle(text, lang)));
+    return builtInTranslation(type, text) || Promise.all(LANGS.map(lang => translateWithGoogle(text, lang)));
 }
 
 const translations = { name: { timer: null, run: 0, pending: null }, desc: { timer: null, run: 0, pending: null } };
@@ -1301,7 +1324,10 @@ function startTranslation(type) {
     $('translate-status').innerText = '翻譯中…';
     state.pending = translateField(type, text).then(results => {
         if (run !== state.run) return;
-        LANGS.forEach((lang, index) => { fieldInput(type, lang).value = results[index]; });
+        LANGS.forEach((lang, index) => {
+            fieldInput(type, lang).value = results[index];
+            delete manualFields[`${type}_${lang}`];
+        });
         $('translate-status').innerText = results.every(Boolean) ? '翻譯完成，可直接修改' : '部分翻譯失敗，請手動填寫';
         state.pending = null;
     });
@@ -1328,58 +1354,41 @@ function finishTranslations() {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-window.fixAllTranslations = async function() {
-    const button = $('translate-btn');
-    const label = button.innerText;
-    button.disabled = true;
+let isFillingTranslations = false;
+const failedTranslations = new Set();
+
+async function fillMissingTranslations() {
+    if (!isAdmin || isFillingTranslations) return;
+    isFillingTranslations = true;
     let failures = 0;
-    const suggestions = [];
     try {
-        await loadScript('dishes.js?v=3003');
-        for (const [position, item] of menuData.entries()) {
-            button.innerText = `檢查中 ${position + 1}/${menuData.length}`;
-            const changes = [];
+        for (const { id } of [...menuData]) {
             for (const type of ['name', 'desc']) {
-                const entry = type === 'name' ? dictionaryEntry(item.name_zh || '') : null;
-                for (const [index, lang] of LANGS.entries()) {
-                    const field = `${type}_${lang}`;
-                    let value = entry?.[index] || '';
-                    if (!value && isUntranslated(item, type, lang) && failures < 3) {
-                        value = await translateWithGoogle(item[`${type}_zh`], lang);
-                        failures = value ? 0 : failures + 1;
-                        await wait(350);
+                for (const lang of LANGS) {
+                    const item = menuData.find(menuItem => menuItem.id === id);
+                    const zh = (item?.[`${type}_zh`] || '').trim();
+                    const attempt = `${zh}|${lang}`;
+                    if (!zh || translated(item, type, lang) || failedTranslations.has(attempt)) continue;
+                    const value = await translateWithGoogle(zh, lang);
+                    await wait(350);
+                    if (!isAdmin) return;
+                    const latest = menuData.find(menuItem => menuItem.id === id);
+                    if (!value || value === zh) {
+                        failedTranslations.add(attempt);
+                        if (++failures >= 3) return;
+                    } else if (latest && latest[`${type}_zh`]?.trim() === zh && !translated(latest, type, lang)) {
+                        failures = 0;
+                        await db.ref(`restaurant_menu/${latest._key}`).update({ [`${type}_${lang}`]: value });
                     }
-                    if (value && value !== item[field]) changes.push({ field, value, old: item[field] || '' });
                 }
             }
-            if (changes.length) suggestions.push({ item, changes });
         }
     } catch (error) {
-        toast(error.message, true);
-        return;
+        console.warn(error);
     } finally {
-        button.innerText = label;
-        button.disabled = false;
+        isFillingTranslations = false;
     }
-    if (!suggestions.length) return toast(failures >= 3 ? 'Google 翻譯暫時無法使用，請稍後再試。' : '所有翻譯都沒問題', failures >= 3);
-    const detail = `<dl>${suggestions.map(({ item, changes }, index) => `
-        <dt><label><input type="checkbox" data-suggestion="${index}" checked> ${esc(item.name_zh)}</label></dt>
-        ${changes.map(change => `<dd>${change.old ? `<del>${esc(change.old)}</del> ` : ''}${esc(change.value)}</dd>`).join('')}`).join('')}</dl>`;
-    const note = failures >= 3 ? '\nGoogle 翻譯暫時無法使用，其餘缺漏請稍後再檢查一次。' : '';
-    if (!await ask(`有 ${suggestions.length} 道餐點可以改善翻譯，取消勾選可保留原文。${note}`, { ok: '套用', detail })) return;
-    const updates = {};
-    document.querySelectorAll('[data-suggestion]:checked').forEach(box => {
-        const { item, changes } = suggestions[box.dataset.suggestion];
-        changes.forEach(change => { updates[`${item._key}/${change.field}`] = change.value; });
-    });
-    if (!Object.keys(updates).length) return;
-    try {
-        await db.ref('restaurant_menu').update(updates);
-        toast('翻譯已更新');
-    } catch (error) {
-        toast(`翻譯儲存失敗：${error.message}`, true);
-    }
-};
+}
 
 function resizeImage(source, maxWidth, quality) {
     return new Promise((resolve, reject) => {
@@ -1448,6 +1457,7 @@ window.addNewItem = async function() {
         await finishTranslations();
         const payload = { category: $('new-category').value, price };
         ['name', 'desc'].forEach(type => ['zh', ...LANGS].forEach(lang => { payload[`${type}_${lang}`] = fieldInput(type, lang).value.trim(); }));
+        payload.manual = Object.fromEntries(Object.entries(manualFields).filter(([field]) => payload[field]));
         if (file) payload.image_url = await compressAndSaveImage(file);
         if (editing) {
             await db.ref(`restaurant_menu/${editing._key}`).update(payload);
@@ -1467,6 +1477,10 @@ window.addNewItem = async function() {
 $('new-category').innerHTML = Object.keys(categoriesMap).map(category => `<option>${category}</option>`).join('');
 $('new-name-zh').addEventListener('input', () => scheduleTranslation('name'));
 $('new-desc-zh').addEventListener('input', () => scheduleTranslation('desc'));
+['name', 'desc'].forEach(type => LANGS.forEach(lang => fieldInput(type, lang).addEventListener('input', event => {
+    if (event.target.value.trim()) manualFields[`${type}_${lang}`] = true;
+    else delete manualFields[`${type}_${lang}`];
+})));
 $('ask-cancel').addEventListener('click', () => $('ask-dialog').close());
 $('menu-container').addEventListener('click', handleDishClick);
 $('cart-list').addEventListener('click', handleDishClick);

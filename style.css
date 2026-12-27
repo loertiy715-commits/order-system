@@ -200,13 +200,6 @@ dialog::backdrop { background: rgb(35 26 23 / .55); }
 #dish-dialog .btn-quiet { width: 100%; margin-top: 14px; }
 #ask-dialog form { padding: 22px; }
 #ask-message { white-space: pre-line; font-weight: 600; }
-#ask-detail { max-height: 44dvh; overflow-y: auto; font-size: 14px; }
-#ask-detail dl { margin: 12px 0 0; }
-#ask-detail dt { margin-top: 12px; font-weight: 700; }
-#ask-detail label { display: flex; align-items: center; gap: 8px; }
-#ask-detail input { width: 20px; height: 20px; }
-#ask-detail dd { margin: 2px 0; }
-#ask-detail del { color: var(--ink-2); }
 #ask-password { width: 100%; margin-top: 14px; }
 
 #toast {
@@ -289,6 +282,7 @@ input:not([type="radio"]):not([type="checkbox"]), select { min-height: 44px; pad
 .admin-menu-item { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .admin-menu-item > div { flex: 1; min-width: 0; }
 .admin-menu-item small { display: block; color: var(--ink-2); }
+.dish-translations span + span { margin-left: 12px; }
 .admin-menu-item .missing { color: var(--red); }
 .admin-menu-item button { min-height: 44px; padding: 8px 12px; font-size: 15px; }
 .chart-container { position: relative; }

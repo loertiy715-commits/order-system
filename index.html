@@ -7,10 +7,11 @@
     <title>真海味熱炒｜點餐</title>
     <link rel="preconnect" href="https://bananaorder-default-rtdb.asia-southeast1.firebasedatabase.app">
     <link rel="preload" href="fonts/sign.woff2?v=3003" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3003">
+    <link rel="stylesheet" href="style.css?v=3004">
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script defer src="script.js?v=3003"></script>
+    <script defer src="translator.js?v=3004"></script>
+    <script defer src="script.js?v=3004"></script>
 </head>
 <body>
     <div id="offline-bar" role="status" hidden></div>
@@ -130,7 +131,7 @@
                         </div>
                     </div>
                     <fieldset class="lang-column">
-                        <legend>中文（輸入後自動翻譯其他語言）</legend>
+                        <legend>中文（其他語言會自動翻譯，也可以自己改）</legend>
                         <label for="new-name-zh">餐點名稱</label>
                         <input type="text" id="new-name-zh" placeholder="豆干肉絲">
                         <label for="new-desc-zh">餐點簡介</label>
@@ -166,7 +167,6 @@
             </div>
             <div class="panel-head">
                 <h3 id="ui-manage-menu-title">現有菜單</h3>
-                <button id="translate-btn" class="btn-outline" onclick="fixAllTranslations()">🌐 一鍵檢查翻譯</button>
                 <button id="compress-btn" class="btn-outline" onclick="compressAllOldImages()">🚀 一鍵壓縮所有舊照片</button>
             </div>
             <div id="admin-menu-list"></div>
@@ -207,7 +207,6 @@
     <dialog id="ask-dialog">
         <form method="dialog">
             <p id="ask-message"></p>
-            <div id="ask-detail"></div>
             <input id="ask-password" type="password" inputmode="numeric" autocomplete="off" aria-labelledby="ask-message">
             <div class="form-actions">
                 <button type="button" id="ask-cancel" class="btn-quiet">取消</button>
