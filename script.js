@@ -807,7 +807,7 @@ window.adminLogin = async function() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
-    loadScript('dishes.js?v=3002').catch(error => console.warn(error));
+    loadScript('dishes.js?v=3003').catch(error => console.warn(error));
     listenToLedger();
     showScreen('admin-screen');
 };
@@ -1335,7 +1335,7 @@ window.fixAllTranslations = async function() {
     let failures = 0;
     const suggestions = [];
     try {
-        await loadScript('dishes.js?v=3002');
+        await loadScript('dishes.js?v=3003');
         for (const [position, item] of menuData.entries()) {
             button.innerText = `檢查中 ${position + 1}/${menuData.length}`;
             const changes = [];

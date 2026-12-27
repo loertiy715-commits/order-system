@@ -1,6 +1,6 @@
 @font-face {
     font-family: "Sign";
-    src: url("fonts/sign.woff2") format("woff2");
+    src: url("fonts/sign.woff2?v=3003") format("woff2");
     font-display: swap;
 }
 
@@ -73,7 +73,8 @@ button:disabled { opacity: .5; cursor: default; }
     align-items: center;
 }
 .cover-body { position: relative; z-index: 1; width: 100%; max-width: 460px; padding: 7vh 24px 0; }
-.sign { margin-left: -6px; font-family: "Sign", var(--body); font-size: clamp(140px, 45vw, 214px); line-height: 1.02; letter-spacing: -.02em; white-space: nowrap; color: var(--yellow); }
+.sign { margin-left: -4px; font-family: "Sign", var(--body); font-size: clamp(100px, 30vw, 140px); line-height: 1.05; white-space: nowrap; color: var(--yellow); }
+.sign span { display: block; margin: 8px 0 0 4px; font-size: 36px; color: #FFF; }
 .cover h1 { font-size: 17px; font-weight: 600; margin: 22px 0 12px; color: #FFF; }
 .lang-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lang-buttons button {
