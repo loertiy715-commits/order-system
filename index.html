@@ -3,27 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#FFD233">
-    <title>Banana 點餐系統</title>
+    <meta name="theme-color" content="#BF1A1F">
+    <title>熱炒點餐</title>
     <link rel="preconnect" href="https://bananaorder-default-rtdb.asia-southeast1.firebasedatabase.app">
-    <link rel="preload" href="fonts/banana.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=3001">
+    <link rel="preload" href="fonts/sign.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=3002">
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script defer src="script.js?v=3001"></script>
+    <script defer src="script.js?v=3002"></script>
 </head>
 <body>
     <div id="offline-bar" role="status" hidden></div>
 
     <div id="lang-screen" class="screen cover">
-        <svg class="cover-banana" viewBox="0 0 600 420" aria-hidden="true">
-            <path d="M52 62C70 250 220 372 452 330C500 321 540 300 566 268C574 258 566 246 554 250C390 300 190 220 112 44C104 26 50 34 52 62Z" fill="#F5B700"/>
-            <path d="M52 62C70 250 220 372 452 330C500 321 540 300 566 268C420 330 160 270 80 38C62 40 51 48 52 62Z" fill="#E39F00"/>
-            <path d="M50 66C48 44 56 22 74 10L104 14C102 26 106 36 112 46Z" fill="#17573B"/>
-            <path d="M540 254C556 246 574 252 568 266C562 276 554 283 546 289Z" fill="#17573B"/>
-        </svg>
         <div class="cover-body">
-            <p class="wordmark">Banana</p>
+            <p class="sign">熱炒</p>
             <h1 id="ui-select-lang">請選擇語言 / Select Language</h1>
             <div class="lang-buttons">
                 <button onclick="chooseLang('zh')" lang="zh-TW">中文</button>
@@ -32,6 +26,25 @@
                 <button onclick="chooseLang('kr')" lang="ko">한국어</button>
             </div>
         </div>
+        <svg class="cover-wok" viewBox="0 0 640 380" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+            <path d="M150 380C96 330 118 270 160 226C160 262 178 276 196 280C186 220 214 186 250 160C246 204 268 226 292 236C296 206 312 188 332 176C332 212 352 232 376 240C396 218 402 194 396 166C440 196 458 236 450 280C470 274 482 256 482 232C526 278 540 334 494 380Z" fill="#FFC72C"/>
+            <path d="M206 380C176 344 190 306 220 284C226 306 240 314 254 314C254 284 276 266 300 254C300 284 320 298 340 298C352 286 358 272 356 254C390 274 402 298 396 322C410 318 420 308 424 294C450 326 452 356 430 380Z" fill="#F47B20"/>
+            <path d="M96 176H544C538 262 446 318 320 318C194 318 102 262 96 176Z" fill="#231A17"/>
+            <path d="M540 182L632 146" stroke="#231A17" stroke-width="22" stroke-linecap="round"/>
+            <path d="M100 186C66 186 48 200 52 218C56 234 84 236 112 226" fill="none" stroke="#231A17" stroke-width="13" stroke-linecap="round"/>
+            <path d="M80 176H560" stroke="#574B46" stroke-width="12" stroke-linecap="round"/>
+            <path d="M150 170C176 128 222 146 246 122C280 94 330 112 356 126C404 112 452 130 490 170Z" fill="#F6E3B4"/>
+            <g fill="none" stroke-linecap="round">
+                <path d="M196 158C190 122 232 108 252 132" stroke="#F58B5A" stroke-width="24"/>
+                <path d="M396 140C424 118 462 136 454 164" stroke="#F58B5A" stroke-width="24"/>
+                <path d="M286 74C270 40 312 18 336 42" stroke="#F58B5A" stroke-width="24"/>
+                <path d="M203 134L215 141M227 119L230 132M418 128L420 141M441 134L434 145M284 46L297 52M308 30L311 43" stroke="#FFF" stroke-width="5"/>
+                <path d="M278 150L318 128M350 160L388 146M176 84L206 62M410 74L444 92M494 112L508 78" stroke="#4C9A3B" stroke-width="13"/>
+            </g>
+            <g fill="#FFF" stroke="#4C9A3B" stroke-width="7">
+                <circle cx="330" cy="152" r="12"/><circle cx="238" cy="60" r="12"/><circle cx="372" cy="88" r="12"/><circle cx="142" cy="122" r="12"/>
+            </g>
+        </svg>
         <button class="admin-login-btn" id="ui-admin-login" onclick="adminLogin()">管理員登入</button>
     </div>
 

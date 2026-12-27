@@ -280,7 +280,7 @@ function ask(message, { ok = '確定', password = false, detail = '' } = {}) {
 
 function saveSession() {
     try {
-        sessionStorage.setItem('banana', JSON.stringify({ lang: currentLang, table: currentTable, cart, cartBatchId, at: Date.now() }));
+        sessionStorage.setItem('stir-fry-order', JSON.stringify({ lang: currentLang, table: currentTable, cart, cartBatchId, at: Date.now() }));
     } catch (error) {
         console.warn(error);
     }
@@ -289,7 +289,7 @@ function saveSession() {
 function restoreSession() {
     let saved = null;
     try {
-        saved = JSON.parse(sessionStorage.getItem('banana'));
+        saved = JSON.parse(sessionStorage.getItem('stir-fry-order'));
     } catch (error) {
         console.warn(error);
     }
@@ -423,7 +423,7 @@ window.backToMenuFromSubmitted = function() {
 
 function openCache() {
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open('banana', 1);
+        const request = indexedDB.open('stir-fry-order', 1);
         request.onupgradeneeded = () => request.result.createObjectStore('menu');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
@@ -807,7 +807,7 @@ window.adminLogin = async function() {
     isAdmin = true;
     currentLang = 'zh';
     updateUITexts();
-    loadScript('dishes.js?v=3001').catch(error => console.warn(error));
+    loadScript('dishes.js?v=3002').catch(error => console.warn(error));
     listenToLedger();
     showScreen('admin-screen');
 };
@@ -1185,15 +1185,15 @@ async function renderSalesChart() {
     box.style.height = `${rows.length * 32 + 50}px`;
     salesChartInstance = new Chart($('salesChart'), {
         type: 'bar',
-        data: { labels: rows.map(row => row[0]), datasets: [{ label: '銷售數量', data: rows.map(row => row[1]), backgroundColor: '#17573B', borderRadius: 3, maxBarThickness: 20 }] },
+        data: { labels: rows.map(row => row[0]), datasets: [{ label: '銷售數量', data: rows.map(row => row[1]), backgroundColor: '#BF1A1F', borderRadius: 3, maxBarThickness: 20 }] },
         options: {
             indexAxis: 'y',
             maintainAspectRatio: false,
             animation: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#DCE3DC' } },
-                y: { ticks: { autoSkip: false, color: '#1D2B22', font: { size: 14 } }, grid: { display: false } }
+                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#DDDEDD' } },
+                y: { ticks: { autoSkip: false, color: '#231A17', font: { size: 14 } }, grid: { display: false } }
             }
         }
     });
@@ -1335,7 +1335,7 @@ window.fixAllTranslations = async function() {
     let failures = 0;
     const suggestions = [];
     try {
-        await loadScript('dishes.js?v=3001');
+        await loadScript('dishes.js?v=3002');
         for (const [position, item] of menuData.entries()) {
             button.innerText = `檢查中 ${position + 1}/${menuData.length}`;
             const changes = [];
